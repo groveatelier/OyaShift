@@ -776,8 +776,8 @@ Nana.keymap = [
         KC_CTLZ, KC.NO,   KC.DQUO, KC.CIRC, KC.N8,  KC.N0,   KC.NO,
         KC_STAB, KC.RABK, KC.LPRN, KC.MINS, KC.N5,  KC.PLUS, KC.TRNS,
         KC.NO,   KC.COMM, KC.UNDS, KC.ASTR, KC.N2,  KC.SLSH, KC_SSPC,
-        KC_CAPS, fn.ost,  KC_SSPC, KC.TRNS, KC.N0,  KC.EQL,  KC.TRNS,
-        KC.TRNS, fn.ost,  KC.DEL,  KC.TRNS, KC.DOT, KC.TG(2),KC.NO,
+        KC_CAPS, fn.ost,  KC.BKSP, KC.TRNS, KC.N0,  KC.EQL,  KC.TRNS,
+        KC.TRNS, fn.ost,  KC.TRNS, KC.TRNS, KC.DOT, KC.TG(2),KC.TRNS,
         KC.DOT,  KC.NO,   KC.EQL,  KC.N1,   KC.N3,  KC.ENT,  KC.TRNS,
         KC.LABK, KC.PLUS, KC.RPRN, KC.N4,   KC.N6,  KC_SENT, KC.TRNS,
         KC.QUES, KC.NO,   KC.QUOT, KC.N7,   KC.N9,  KC.TRNS, KC.TRNS
@@ -785,11 +785,11 @@ Nana.keymap = [
 
     # Layer 4: LOY Layer
     [
-        KC_CTLZ, KC.AT,   KC.DLR,  KC.CIRC, KC.ASTR, KC.RPRN, KC.NO,
-        KC_STAB, KC.F6,   KC.F8,   KC.LBRC, KC.COLN, KC.BKSP, KC.TRNS,
-        KC.NO,   KC.GRV,  KC.UNDS, KC.LCBR, KC.RO,   KC.DEL,  KC_SSPC,
-        KC_CAPS, fn.ost,  KC_SSPC, KC.TRNS, KC.TRNS, KC.TRNS, KC.TRNS,
-        KC.TRNS, fn.ost,  KC.DEL,  KC.TRNS, KC.TRNS, KC.TRNS, KC.NO,
+        KC_CTLZ, KC.AT,   KC.DLR,  KC.CIRC, KC.ASTR, KC.RPRN, KC.TRNS,
+        KC_STAB, KC.F6,   KC.F8,   KC.LBRC, KC.COLN, KC.COLN, KC.TRNS,
+        KC.NO,   KC.GRV,  KC.UNDS, KC.LCBR, KC.NO,   KC.RO,   KC_SSPC,
+        KC_CAPS, fn.ost,  KC.NO,   KC.TRNS, KC.TRNS, KC.TRNS, KC.TRNS,
+        KC.TRNS, fn.ost,  KC.TRNS, KC.DEL,  KC.TRNS, KC.TRNS, KC.NO,
         KC.TILD, KC.NO,   KC.EQL,  KC.RCBR, KC.PIPE, KC.ENT,  KC.TRNS,
         KC.F5,   KC.F7,   KC.F9,   KC.RBRC, KC.JYEN, KC_SENT, KC.TRNS,
         KC.EXLM, KC.HASH, KC.PERC, KC.AMPR, KC.LPRN, KC.TRNS, KC.TRNS
@@ -797,12 +797,12 @@ Nana.keymap = [
 
     # Layer 5: RfA Layer
     [
-        KC.LANG5,KC.SLCK, fn.delf, fn.sel1, KC.INS,  KC.TRNS, fn.mhen,
-        fn.indt, KC.LANG3,KC.NO,   fn.dup,  KC.UP,   KC.BKSP, KC.TRNS,
-        KC.TRNS, KC.TRNS, fn.ctav, KC.NO,   KC.DOWN, KC.DEL,  KC.SPC,
-        KC.TRNS, KC.TRNS, fn.henk, KC.TRNS, KC.DOWN, KC.TRNS, KC.TRNS,
+        KC.LANG5,KC.SLCK, fn.delf, fn.sel1, KC.INS,  KC.NO,   KC_FCTL,
+        fn.indt, KC.LANG3,KC.NO,   fn.dup,  KC.UP,   KC.NO,   KC.TRNS,
+        KC.TRNS, fn.henk, fn.ctav, KC.NO,   KC.DOWN, KC.NO,   KC.SPC,
+        KC.TRNS, KC.TRNS, KC.NO,   KC.TRNS, KC.DOWN, KC.TRNS, KC.TRNS,
         KC.TRNS, KC.TRNS, KC.TRNS, KC.TRNS, KC.TRNS, KC.TRNS, KC.TRNS,
-        KC.TRNS, fn.ctac, KC.NO,   KC.LEFT, KC.RGHT, KC.ENT,  KC.TRNS,
+        fn.mhen, fn.ctac, KC.NO,   KC.LEFT, KC.RGHT, KC.ENT,  KC.TRNS,
         KC.LANG4,KC.KANA, KC.PSCR, KC.END,  KC.PGDN, KC_SENT, KC.TRNS,
         KC.PAUS, KC_CTLX, fn.delb, KC.HOME, KC.PGUP, KC.TRNS, KC.TRNS
     ],

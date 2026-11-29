@@ -44,7 +44,7 @@
 | 3 | Ctl+Z | ? |  |  | " | ' |\|| ^ | 7 | 8 | 9 | 0 |  |
 | 2 | Sft+Tab | < | > | + | ( | ) |\|| - | 4 | 5 | 6 | + | Sft+Enter |
 | 1 | | . | , |  | _ | = |\|| * | 1 | 2 | 3 | / | Enter |
-| 0 | Caps | alt | OS |  | Sft+Spc | 左親 |\|| **_右親_** |  | 0 | . | = | num lock |
+| 0 | Caps | alt | OS |  | BS | *IME OFF |\|| **_右親_** |  | 0 | . | = | num lock |
 | -1 | ||||| L-BTN | Sft+Spc | R-BTN |||||
 ||
 
@@ -54,9 +54,9 @@
 | 段 | 列1 | 2 | 3 | 4 | 5 | 6 |\|| 7 | 8 | 9 | 10 | 11 | 12 |
 |:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|
 | 3 | Ctl+Z | ! | @ | # | $ | % |\|| ^ | & | * | ( | ) |  |
-| 2 | Sft+Tab | F5 | F6 | F7 | F8 | F9 |\|| [ | ] | : | IntlYen | BS | Sft+Enter |
-| 1 |  | ~ | ` |  |  _ | = |\|| { | } | IntlRo | \| | DEL | Enter |
-| 0 | Caps | alt | OS |  | Sft+Spc | **_左親_** |\|| IME ON | fnA | fnC | fnA | ctrl | num lock |
+| 2 | Sft+Tab | F5 | F6 | F7 | F8 | F9 |\|| [ | ] | : | IntlYen | : | Sft+Enter |
+| 1 |  | ~ | ` |  |  _ | = |\|| { | } |  | \| | IntlRo | Enter |
+| 0 | Caps | alt | OS |  |  | **_左親_** |\|| *IME ON | DEL | fnC | fnA | ctrl | num lock |
 | -1 | ||||| L-BTN | Sft+Spc | R-BTN |||||
 ||
 
@@ -65,9 +65,9 @@
 | 段 | 列1 | 2 | 3 | 4 | 5 | 6 |\|| 7 | 8 | 9 | 10 | 11 | 12 |
 |:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|
 | 3 | 全角<br/>半角 | Pause<br/>Break | Scroll<br/>Lock | DEL<br/>1L | BS 2<br/>Top | DEL 2<br/>End | \|| SEL1L | Home | Ins | Page<br/>Up |  |  |
-| 2 | インデント | ひらがな | カタカナ | かな |  | Print<br/>Screen  |\|| DUP | End | Up | Page<br/>Down | BS | Sft+Enter |
-| 1 | LSft |  |  | Ctl+AC | Ctl+AV |  |\||  | Left | Down | Right | DEL | Enter |
-| 0 | ctrl | alt | meta |  | w変換 | w無変換 |\|| 右親 | **_fnA_** | Down | **_fnA_** | ctrl | alt |
+| 2 | インデント | ひらがな | カタカナ | かな |  | Print<br/>Screen  |\|| DUP | End | Up | Page<br/>Down |  | Sft+Enter |
+| 1 | LSft | w無変換 | w変換 | Ctl+AC | Ctl+AV |  |\||  | Left | Down | Right |  | Enter |
+| 0 | ctrl | alt | meta |  |  | ctrl0 |\|| 右親 | **_fnA_** | Down | **_fnA_** | ctrl | alt |
 | -1 | ||||| L-BTN | Spc | R-BTN |||||
 ||
 

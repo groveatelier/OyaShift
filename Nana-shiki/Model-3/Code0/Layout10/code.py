@@ -623,7 +623,7 @@ def process_controls():
         if fast:
             diff *= 2   # 倍速
         # 右親 押下なら 音量制御
-        if 5 in Nana.active_layers:
+        if 3 in Nana.active_layers:
             if diff > 0:
                 cc.send(ConsumerControlCode.VOLUME_INCREMENT) # 音量UP
             else:

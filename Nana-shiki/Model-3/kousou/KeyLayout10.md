@@ -12,7 +12,7 @@
 | 2 | Tab | a | s | d | f | g |\|| h | j | k | l | ; | Enter |
 | 1 | LSft | z | x | c | v | b |\|| n | m | , | . | / | RSft |
 | 0 | ctrl | alt | meta |  | Spc | 左親 |\|| 右親 | fnA | fnC | fnA | ctrl | alt |
-| -1 | ||||| L-BTN | Spc/LSft | R-BTN |||||
+| -1 | |||| L-BTN | ESC | Spc/LSft | L-BTN | R-BTN ||||
 ||
 
 **レイヤー 壱** : IME ONベースレイヤー（変換後表記）
@@ -23,7 +23,7 @@
 | 2 | Tab | う | し | て | け | せ |\|| は | と | き | い | ん | Enter |
 | 1 | 半濁音 | 。 | ひ | す | ふ | へ |\|| め | そ | ね | ほ | ・ | 半濁音 |
 | 0 | ctrl0 | alt0 | meta0 |  | Spc | 左親 |\|| 右親 | fnA | fnC | fnA | ctrl0 | alt0 |
-| -1 | ||||| L-BTN | sft0 | R-BTN |||||
+| -1 | |||| L-BTN | ESC | sft0 | L-BTN | R-BTN ||||
 ||
 
 **レイヤー 弐** : Num Lock
@@ -34,7 +34,7 @@
 | 2 | Tab | < | > | + | ( | ) |\|| - | 4 | 5 | 6 | + | Enter |
 | 1 | LSft | . | , |  | _ | = |\|| * | 1 | 2 | 3 | / | RSft |
 | 0 | ctrl | alt | meta |  | Spc | 左親 |\|| 右親 | fnA | 0 | . | = | num unlock |
-| -1 | ||||| L-BTN | Spc | R-BTN |||||
+| -1 | |||| L-BTN | ESC | Spc | L-BTN | R-BTN ||||
 ||
 
 **レイヤー 参** : 右親 (ROY)
@@ -43,9 +43,9 @@
 |:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|
 | 3 | Ctl+Z | ? |  |  | " | ' |\|| ^ | 7 | 8 | 9 | 0 |  |
 | 2 | Sft+Tab | < | > | + | ( | ) |\|| - | 4 | 5 | 6 | + | Sft+Enter |
-| 1 | | . | , |  | _ | = |\|| * | 1 | 2 | 3 | / | Enter |
-| 0 | Caps | alt | OS |  | BS | *IME OFF |\|| **_右親_** |  | 0 | . | = | num lock |
-| -1 | ||||| L-BTN | Sft+Spc | R-BTN |||||
+| 1 | ESC | . | , |  | _ | = |\|| * | 1 | 2 | 3 | / | Enter |
+| 0 | Caps | alt | OS |  | Sft+Spc | *IME OFF |\|| **_右親_** |  | 0 | . | = | num lock |
+| -1 | |||| L-BTN | ESC | ctrl0 | L-BTN | R-BTN ||||
 ||
 
 
@@ -55,9 +55,9 @@
 |:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|
 | 3 | Ctl+Z | ! | @ | # | $ | % |\|| ^ | & | * | ( | ) |  |
 | 2 | Sft+Tab | F5 | F6 | F7 | F8 | F9 |\|| [ | ] | : | IntlYen | : | Sft+Enter |
-| 1 |  | ~ | ` |  |  _ | = |\|| { | } |  | \| | IntlRo | Enter |
+| 1 | ESC | ~ | ` |  |  _ | = |\|| { | } |  | \| | IntlRo | Enter |
 | 0 | Caps | alt | OS |  |  | **_左親_** |\|| *IME ON | DEL | fnC | fnA | ctrl | num lock |
-| -1 | ||||| L-BTN | Sft+Spc | R-BTN |||||
+| -1 | |||| L-BTN | ESC | ctrl0 | L-BTN | R-BTN ||||
 ||
 
 **レイヤー 伍** : FnA
@@ -67,8 +67,8 @@
 | 3 | 全角<br/>半角 | Pause<br/>Break | Scroll<br/>Lock | DEL<br/>1L | BS 2<br/>Top | DEL 2<br/>End | \|| SEL1L | Home | Ins | Page<br/>Up |  |  |
 | 2 | インデント | ひらがな | カタカナ | かな |  | Print<br/>Screen  |\|| DUP | End | Up | Page<br/>Down |  | Sft+Enter |
 | 1 | LSft | w無変換 | w変換 | Ctl+AC | Ctl+AV |  |\||  | Left | Down | Right |  | Enter |
-| 0 | ctrl | alt | meta |  |  | ctrl0 |\|| 右親 | **_fnA_** | Down | **_fnA_** | ctrl | alt |
-| -1 | ||||| L-BTN | Spc | R-BTN |||||
+| 0 | ctrl | alt | meta |  |  | BS |\|| 右親 | **_fnA_** | Down | **_fnA_** | ctrl | alt |
+| -1 | |||| L-BTN | ESC | Spc/LSft | L-BTN | R-BTN ||||
 ||
 
 
@@ -91,7 +91,7 @@
 | 2 |  | ゔ | じ | で | げ | ぜ |\|| ば | ど | ぎ | ¥ | ん |  |
 | 1 | 半濁音 | 。 | ぴ | ず | ぷ | ぺ |\|| ぷ | ぞ | ぺ | ぼ | ・ | 半濁音 |
 | 0 |  |  |  |  | Sft+Spc | 左親 |\|| 右親 |  |  |  |  |  |
-| -1 | ||||| L-BTN | Spc | R-BTN |||||
+| -1 | |||| L-BTN | ESC | Spc | L-BTN | R-BTN ||||
 ||
 
 **コンボ** : 左親シフトコンボ（変換後表記）
@@ -113,5 +113,4 @@
 | 1 |  |  | び | ず | ぶ | べ |\|| ぬ | ゆ | む | わ | ぉ |  |
 | 0 |  |  |  |  |  |  |\|| **_右親_** |  |  |  |  |  |
 ||
-
 

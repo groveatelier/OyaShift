@@ -131,10 +131,10 @@ class NanaKeyboard(KMKKeyboard):
             self.prev_layer = self.active_layers[0]
             self.key_time = -1
             # 日本語レイヤーならコンボ設定
-            if self.prev_layer == 1:
-                combos.combos = combos_roma # Comboはローマ字入力
-            else:
-                combos.combos = () # Combo解除
+            #if self.prev_layer == 1:
+            #    combos.combos = combos_roma # Comboはローマ字入力
+            #else:
+            #    combos.combos = () # Combo解除
             self.color_led()
             return
         # key_time が初期化なら終了
@@ -278,8 +278,10 @@ class NanaKeyboard(KMKKeyboard):
         if kanamode:
             self.active_layers.insert(0, 1)
             self.keyQueue.append(self.kana_on[self.os])
+            combos.combos = combos_roma # Comboはローマ字入力
         else:
             self.keyQueue.append(self.kana_off[self.os])
+            combos.combos = () # Combo解除
 
     def toggle_kana_enable(self):
         self.kanaon = not self.kanaon
@@ -452,6 +454,9 @@ def _dup_on(*args, **kwargs):
     queue_keys([KC.LCTL(KC.C), KC.LCTL(KC.V)])
 def _indent_on(*args, **kwargs):
     queue_keys([KC.HOME, KC.TAB])
+def _backspace_on(*args, **kwargs):
+    queue_keys([KC.BKSP])
+    Nana.ime_mode = 0
 
 # Function handlers
 Func_handlers = {
@@ -472,6 +477,7 @@ Func_handlers = {
     'delb': _del_bk_on,
     'dup': _dup_on,
     'indt': _indent_on,
+    'bksp': _backspace_on,
 }
 
 # Fucntion Keys
@@ -740,7 +746,7 @@ Nana.keymap = [
         KC.ESC,  KC.W,    KC.R,    KC.Y,    KC.I,    KC.P,    KC_LOY,
         KC.TAB,  KC.S,    KC.F,    KC.H,    KC.K,    KC.SCLN, KC.MB_LMB,
         KC.LSFT, KC.X,    KC.V,    KC.N,    KC.COMM, KC.SLSH, KC_USPC,
-        KC.LCTL, KC.LWIN, KC.SPC,  KC.MB_RMB,KC_RFC, KC.RCTL, KC.RCTL,
+        KC.LCTL, KC.LWIN, KC.SPC,  KC.MB_RMB,KC_RFC, KC.RCTL, KC.ESC,
         KC.LALT, KC.ESC,  KC.MB_LMB,KC_RFA, KC_RFB,  KC.RALT, KC_ROY,
         KC.Z,    KC.C,    KC.B,    KC.M,    KC.DOT,  KC.RSFT, KC.MB_MMB,
         KC.A,    KC.D,    KC.G,    KC.J,    KC.L,    KC.ENT,  fn.stck,
@@ -752,7 +758,7 @@ Nana.keymap = [
         KC.NO,   jp.KA,   jp.KO,   jp.RA,   jp.KU,   KC.COMM, KC.TRNS,
         KC.TRNS, jp.SI,   jp.KE,   jp.HA,   jp.KI,   jp.NN,   KC.TRNS,
         KC_HNDK, jp.HI,   jp.HU,   jp.ME,   jp.NE,   KC.TRNS, KC_JSPC,
-        KC_FCTL, KC_FWIN, KC.TRNS, KC.TRNS, KC_FFC,  KC_FCTL, KC_FCTL,
+        KC_FCTL, KC_FWIN, KC.TRNS, KC.TRNS, KC_FFC,  KC_FCTL, KC.ESC,
         KC_FALT, KC.TRNS, KC.TRNS, KC.TRNS, KC.TRNS, KC_FALT, KC.TRNS,
         jp.ZDOT, jp.SU,   jp.HE,   jp.SO,   jp.HO,   KC_HNDK, KC.TRNS,
         KC.U,    jp.TE,   jp.SE,   jp.TO,   KC.I,    KC.TRNS, KC.TRNS,
@@ -775,8 +781,8 @@ Nana.keymap = [
     [
         KC_CTLZ, KC.NO,   KC.DQUO, KC.CIRC, KC.N8,  KC.N0,   KC.NO,
         KC_STAB, KC.RABK, KC.LPRN, KC.MINS, KC.N5,  KC.PLUS, KC.TRNS,
-        KC.NO,   KC.COMM, KC.UNDS, KC.ASTR, KC.N2,  KC.SLSH, KC_SSPC,
-        KC_CAPS, fn.ost,  KC.BKSP, KC.TRNS, KC.N0,  KC.EQL,  KC.TRNS,
+        KC.ESC,  KC.COMM, KC.UNDS, KC.ASTR, KC.N2,  KC.SLSH, KC_FCTL,
+        KC_CAPS, fn.ost,  KC_SSPC, KC.TRNS, KC.N0,  KC.EQL,  KC.TRNS,
         KC.TRNS, fn.ost,  KC.TRNS, KC.TRNS, KC.DOT, KC.TG(2),KC.TRNS,
         KC.DOT,  KC.NO,   KC.EQL,  KC.N1,   KC.N3,  KC.ENT,  KC.TRNS,
         KC.LABK, KC.PLUS, KC.RPRN, KC.N4,   KC.N6,  KC_SENT, KC.TRNS,
@@ -787,7 +793,7 @@ Nana.keymap = [
     [
         KC_CTLZ, KC.AT,   KC.DLR,  KC.CIRC, KC.ASTR, KC.RPRN, KC.TRNS,
         KC_STAB, KC.F6,   KC.F8,   KC.LBRC, KC.COLN, KC.COLN, KC.TRNS,
-        KC.NO,   KC.GRV,  KC.UNDS, KC.LCBR, KC.NO,   KC.RO,   KC_SSPC,
+        KC.ESC,  KC.GRV,  KC.UNDS, KC.LCBR, KC.NO,   KC.RO,   KC_FCTL,
         KC_CAPS, fn.ost,  KC.NO,   KC.TRNS, KC.TRNS, KC.TRNS, KC.TRNS,
         KC.TRNS, fn.ost,  KC.TRNS, KC.DEL,  KC.TRNS, KC.TRNS, KC.NO,
         KC.TILD, KC.NO,   KC.EQL,  KC.RCBR, KC.PIPE, KC.ENT,  KC.TRNS,
@@ -797,7 +803,7 @@ Nana.keymap = [
 
     # Layer 5: RfA Layer
     [
-        KC.LANG5,KC.SLCK, fn.delf, fn.sel1, KC.INS,  KC.NO,   KC_FCTL,
+        KC.LANG5,KC.SLCK, fn.delf, fn.sel1, KC.INS,  KC.NO,   fn.bksp,
         fn.indt, KC.LANG3,KC.NO,   fn.dup,  KC.UP,   KC.NO,   KC.TRNS,
         KC.TRNS, fn.henk, fn.ctav, KC.NO,   KC.DOWN, KC.NO,   KC.SPC,
         KC.TRNS, KC.TRNS, KC.NO,   KC.TRNS, KC.DOWN, KC.TRNS, KC.TRNS,
@@ -823,7 +829,7 @@ Nana.keymap = [
     [
         KC.NO,   jp.GA, jp.GO,   jp.PA, jp.GU, jp.PI,   KC.TRNS,
         KC.NO,   jp.ZI, jp.GE,   jp.PA, jp.GI, jp.NN,   KC.TRNS,
-        KC.TRNS, jp.PI, jp.PU,   jp.PU, jp.PE, KC.TRNS, KC.TRNS,
+        KC.TRNS, jp.PI, jp.PU,   jp.PU, jp.PE, KC.TRNS, KC.SPC,
         KC.NO,   KC.NO, KC_SSPC, KC.NO, KC.NO, KC.NO,   KC.TRNS,
         KC.NO,   KC.MO, KC.NO,   KC.NO, KC.NO, KC.NO,   KC.TRNS,
         KC.TRNS, jp.ZI, jp.PE,   jp.ZO, jp.PO, KC.NO,   KC.TRNS,

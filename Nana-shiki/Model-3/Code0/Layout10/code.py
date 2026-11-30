@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式二型 (KMK_Firmware) 2026/11/29  [Layout10] quietgrobeatelier
+# 七式二型 (KMK_Firmware) 2026/11/30  [Layout10] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -123,18 +123,12 @@ class NanaKeyboard(KMKKeyboard):
         self.key_idle_check()
 
     def key_idle_check(self):
-        global combos, combos_roma
         self.cycle_count += 1
         self.cycle_count &= 0xffff
         # Layer が異なるなら、RGB LED処理へ
         if self.active_layers[0] != self.prev_layer:
             self.prev_layer = self.active_layers[0]
             self.key_time = -1
-            # 日本語レイヤーならコンボ設定
-            #if self.prev_layer == 1:
-            #    combos.combos = combos_roma # Comboはローマ字入力
-            #else:
-            #    combos.combos = () # Combo解除
             self.color_led()
             return
         # key_time が初期化なら終了
@@ -288,6 +282,109 @@ class NanaKeyboard(KMKKeyboard):
         if self.kanaon is False:
             self.kana_mode_sw(False)
 
+# アナログスティック
+class AnalogStick:
+    def __init__(self):
+        # アナログスティック (GP26, GP27) 予備PIN GP28, GP29
+        self.stick_x = analogio.AnalogIn(board.GP26)
+        self.stick_y = analogio.AnalogIn(board.GP27)
+        self.deadzone = [1800,1800]
+        self.asense = [1200,1200]
+        self.amid = [33684,33400]
+        self.amax = [35000,35000]
+        self.amin = [24000,24000]
+        self.move_cycle = 32
+
+    def get_value(self):
+        x_val = self.amid[0] - self.stick_x.value
+        y_val = self.amid[1] - self.stick_y.value
+        return x_val, y_val
+
+    # アナログステック調整ルーチン
+    def analog_adjust(self):
+        def cal_maxmin(xy):
+            return int((self.amax[xy] - self.amid[xy] - self.deadzone[xy])/18), int((self.amid[xy] - self.amin[xy] - self.deadzone[xy])/18)
+        x_sense = cal_maxmin(0)
+        y_sense = cal_maxmin(1)
+        self.asense = [int((x_sense[0]+x_sense[1])/2), int((y_sense[0]+y_sense[1])/2)]
+        print(f'ave sense: {self.asense}')
+
+    # Calibration
+    def analog_calibration(self):
+        Nana.blue_led.value = True # LED 操作
+        time.sleep(0.5)
+        # 最小最大値のリセット
+        self.amax = [36000,36000]
+        self.amin = [22000,22000]
+        # 中心値の計測
+        ax = self.stick_x.value
+        ay = self.stick_y.value
+        cmax = [ ax, ay ]
+        cmin = [ ax, ay ]
+        for _ in range(64):
+            ax = self.stick_x.value
+            ay = self.stick_y.value
+            cmax[0] = ax if ax > cmax[0] else cmax[0]
+            cmax[1] = ay if ay > cmax[1] else cmax[1]
+            cmin[0] = ax if ax < cmin[0] else cmin[0]
+            cmin[1] = ay if ay < cmin[1] else cmin[1]
+            time.sleep(0.08)
+        x_bre = cmax[0] - cmin[0]
+        y_bre = cmax[1] - cmin[1]
+        self.amid = [int(x_bre/2 + cmin[0]), int(y_bre/2 + cmin[1])]
+        self.deadzone = [x_bre+1600, y_bre+1600]
+        print(f'cx max-min, cy max-min: {x_bre}, {y_bre}')
+        print(f'center, deadzone: {self.amid}, {self.deadzone}')
+        self.analog_adjust()
+        Nana.blue_led.value = False # LED 操作
+
+    # 最大最小値の更新
+    def analog_minmax(self, xval, yval):
+        if xval > self.amax[0]:
+            self.amax[0] = int((self.amax[0] + xval)/2)
+            self.analog_adjust()
+        elif xval < self.amin[0]:
+            self.amin[0] = int((self.amin[0] + xval)/2)
+            self.analog_adjust()
+        if yval > self.amax[1]:
+            self.amax[1] = int((self.amax[1] + yval)/2)
+            self.analog_adjust()
+        elif yval < self.amin[1]:
+            self.amin[1] = int((self.amin[1] + yval)/2)
+            self.analog_adjust()
+
+    def get_move_value(self):
+        def cal_value(cv, xy):
+            ccv = int((cv - (self.deadzone[xy] if cv > 0 else - self.deadzone[xy])) / self.asense[xy])
+            ccv = ccv - 1 if ccv >= 2 else (ccv + 1 if ccv <= -2 else ccv)
+            return ccv           
+
+        xval, yval = self.get_value()
+        xx = 0
+        yy = 0
+        absx = abs( xval )
+        absy = abs( yval )
+        moved = False
+
+        if absx > self.deadzone[0]:
+            #print(f'absx:{absx} > {self.deadzone[0]}')
+            xx = cal_value( xval, 0 )
+        if absy > self.deadzone[1]:
+            #print(f'absx:{absy} > {self.deadzone[1]}')
+            yy = cal_value( yval, 1 )
+        if xx != 0 or yy != 0:
+            if Nana.cycle_count % (self.move_cycle >> 1) == 0:
+                if self.move_cycle >= 4:
+                    self.move_cycle -= 1
+                moved  = True
+                self.analog_minmax( xval, yval )
+        else:
+            self.move_cycle = 32
+        return moved, xx, yy
+
+# -------------------------------------------------------------------
+# 1. 基本設定
+# -------------------------------------------------------------------
 # キーボード本体のインスタンス化
 Nana = NanaKeyboard()
 
@@ -295,9 +392,6 @@ Nana = NanaKeyboard()
 Nana.extensions.append(International())
 import kmk.extensions.keymap_extras.keymap_jp
 
-# -------------------------------------------------------------------
-# 1. 基本設定
-# -------------------------------------------------------------------
 # 行（Rows）ピンの指定: Pin0 〜 Pin7
 Nana.row_pins = (
     board.GP0,
@@ -347,6 +441,17 @@ mouse_keys = MouseKeys()
 Nana.modules.append(mouse_keys)
 mouse = Mouse(usb_hid.devices)
 cc = ConsumerControl(usb_hid.devices)  # 音量制御用
+
+ast = AnalogStick()
+is_dragging = False
+
+# ホイール (GP18, GP19)
+encoder = Wheel()
+
+# --- Boost switch GPIO ピンの設定 (内部プルアップ) ---
+boost_sw = digitalio.DigitalInOut(board.GP16)
+boost_sw.direction = digitalio.Direction.INPUT
+boost_sw.pull = digitalio.Pull.UP
 
 # -------------------------------------------------------------------
 # 2. カスタムキー
@@ -457,6 +562,8 @@ def _indent_on(*args, **kwargs):
 def _backspace_on(*args, **kwargs):
     queue_keys([KC.BKSP])
     Nana.ime_mode = 0
+def _analog_calib(*args, **kwargs):
+    ast.analog_calibration()
 
 # Function handlers
 Func_handlers = {
@@ -478,12 +585,13 @@ Func_handlers = {
     'dup': _dup_on,
     'indt': _indent_on,
     'bksp': _backspace_on,
+    'acal': _analog_calib,
 }
 
 # Fucntion Keys
 class FnKeys:
     def __init__(self):
-        self.id = 'fnkeys'
+        self.id = 'fnk'
         self.make_fnkeys()
 
     def make_fnkeys(self):
@@ -498,128 +606,10 @@ Nana.kana_on = [KC.LANG1, KC.HENK]
 Nana.kana_off = [KC.LANG2, KC.MHEN]
 
 # -------------------------------------------------------------------
-# 3. アナログスティック
-# -------------------------------------------------------------------
-class AnalogStick:
-    def __init__(self):
-        # アナログスティック (GP26, GP27) 予備PIN GP28, GP29
-        self.stick_x = analogio.AnalogIn(board.GP26)
-        self.stick_y = analogio.AnalogIn(board.GP27)
-        self.deadzone = [1800,1800]
-        self.asense = [1200,1200]
-        self.amid = [33684,33400]
-        self.amax = [35000,35000]
-        self.amin = [24000,24000]
-        self.move_cycle = 32
-
-    def get_value(self):
-        x_val = self.amid[0] - self.stick_x.value
-        y_val = self.amid[1] - self.stick_y.value
-        return x_val, y_val
-
-    # アナログステック調整ルーチン
-    def analog_adjust(self):
-        def cal_maxmin(xy):
-            return int((self.amax[xy] - self.amid[xy] - self.deadzone[xy])/18), int((self.amid[xy] - self.amin[xy] - self.deadzone[xy])/18)
-        x_sense = cal_maxmin(0)
-        y_sense = cal_maxmin(1)
-        self.asense = [int((x_sense[0]+x_sense[1])/2), int((y_sense[0]+y_sense[1])/2)]
-        print(f'ave sense: {self.asense}')
-
-    # Calibration
-    def analog_calibration(self):
-        Nana.blue_led.value = True # LED 操作
-        time.sleep(0.5)
-        # 最小最大値のリセット
-        self.amax = [36000,36000]
-        self.amin = [22000,22000]
-        # 中心値の計測
-        ax = self.stick_x.value
-        ay = self.stick_y.value
-        cmax = [ ax, ay ]
-        cmin = [ ax, ay ]
-        for _ in range(64):
-            ax = self.stick_x.value
-            ay = self.stick_y.value
-            cmax[0] = ax if ax > cmax[0] else cmax[0]
-            cmax[1] = ay if ay > cmax[1] else cmax[1]
-            cmin[0] = ax if ax < cmin[0] else cmin[0]
-            cmin[1] = ay if ay < cmin[1] else cmin[1]
-            time.sleep(0.08)
-        x_bre = cmax[0] - cmin[0]
-        y_bre = cmax[1] - cmin[1]
-        self.amid = [int(x_bre/2 + cmin[0]), int(y_bre/2 + cmin[1])]
-        self.deadzone = [x_bre+1600, y_bre+1600]
-        print(f'cx max-min, cy max-min: {x_bre}, {y_bre}')
-        print(f'center, deadzone: {self.amid}, {self.deadzone}')
-        self.analog_adjust()
-        Nana.blue_led.value = False # LED 操作
-
-    # 最大最小値の更新
-    def analog_minmax(self, xval, yval):
-        if xval > self.amax[0]:
-            self.amax[0] = int((self.amax[0] + xval)/2)
-            self.analog_adjust()
-        elif xval < self.amin[0]:
-            self.amin[0] = int((self.amin[0] + xval)/2)
-            self.analog_adjust()
-        if yval > self.amax[1]:
-            self.amax[1] = int((self.amax[1] + yval)/2)
-            self.analog_adjust()
-        elif yval < self.amin[1]:
-            self.amin[1] = int((self.amin[1] + yval)/2)
-            self.analog_adjust()
-
-    def get_move_value(self):
-        def cal_value(cv, xy):
-            ccv = int((cv - (self.deadzone[xy] if cv > 0 else - self.deadzone[xy])) / self.asense[xy])
-            ccv = ccv - 1 if ccv >= 2 else (ccv + 1 if ccv <= -2 else ccv)
-            return ccv           
-
-        xval, yval = self.get_value()
-        xx = 0
-        yy = 0
-        absx = abs( xval )
-        absy = abs( yval )
-        moved = False
-
-        if absx > self.deadzone[0]:
-            #print(f'absx:{absx} > {self.deadzone[0]}')
-            xx = cal_value( xval, 0 )
-        if absy > self.deadzone[1]:
-            #print(f'absx:{absy} > {self.deadzone[1]}')
-            yy = cal_value( yval, 1 )
-        if xx != 0 or yy != 0:
-            if Nana.cycle_count % (self.move_cycle >> 1) == 0:
-                if self.move_cycle >= 4:
-                    self.move_cycle -= 1
-                moved  = True
-                self.analog_minmax( xval, yval )
-        else:
-            self.move_cycle = 32
-        return moved, xx, yy
-
-ast = AnalogStick()
-is_dragging = False
-
-def _analog_calib(*args, **kwargs):
-    ast.analog_calibration()
-
-ANACAL = make_key(names='calib', on_press=_analog_calib)
-
-# ホイール (GP18, GP19)
-encoder = Wheel()
-
-# --- Boost switch GPIO ピンの設定 (内部プルアップ) ---
-boost_sw = digitalio.DigitalInOut(board.GP16)
-boost_sw.direction = digitalio.Direction.INPUT
-boost_sw.pull = digitalio.Pull.UP
-
-# -------------------------------------------------------------------
 # 4. 高速入力処理ループ
 # -------------------------------------------------------------------
 def process_controls():
-    global last_encoder_pos, is_dragging, boost_sw
+    global is_dragging, boost_sw
 
     fast = boost_sw.value is False  # Boost SW on なら
 
@@ -779,9 +769,9 @@ Nana.keymap = [
 
     # Layer 3: ROY Layer
     [
-        KC_CTLZ, KC.NO,   KC.DQUO, KC.CIRC, KC.N8,  KC.N0,   KC.NO,
+        KC.ESC,  KC.NO,   KC.DQUO, KC.CIRC, KC.N8,  KC.N0,   KC.NO,
         KC_STAB, KC.RABK, KC.LPRN, KC.MINS, KC.N5,  KC.PLUS, KC.TRNS,
-        KC.ESC,  KC.COMM, KC.UNDS, KC.ASTR, KC.N2,  KC.SLSH, KC_FCTL,
+        KC.TRNS, KC.COMM, KC.UNDS, KC.ASTR, KC.N2,  KC.SLSH, KC_FCTL,
         KC_CAPS, fn.ost,  KC_SSPC, KC.TRNS, KC.N0,  KC.EQL,  KC.TRNS,
         KC.TRNS, fn.ost,  KC.TRNS, KC.TRNS, KC.DOT, KC.TG(2),KC.TRNS,
         KC.DOT,  KC.NO,   KC.EQL,  KC.N1,   KC.N3,  KC.ENT,  KC.TRNS,
@@ -793,7 +783,7 @@ Nana.keymap = [
     [
         KC_CTLZ, KC.AT,   KC.DLR,  KC.CIRC, KC.ASTR, KC.RPRN, KC.TRNS,
         KC_STAB, KC.F6,   KC.F8,   KC.LBRC, KC.COLN, KC.COLN, KC.TRNS,
-        KC.ESC,  KC.GRV,  KC.UNDS, KC.LCBR, KC.NO,   KC.RO,   KC_FCTL,
+        KC.TRNS, KC.GRV,  KC.UNDS, KC.LCBR, KC.NO,   KC.RO,   KC_FCTL,
         KC_CAPS, fn.ost,  KC.NO,   KC.TRNS, KC.TRNS, KC.TRNS, KC.TRNS,
         KC.TRNS, fn.ost,  KC.TRNS, KC.DEL,  KC.TRNS, KC.TRNS, KC.NO,
         KC.TILD, KC.NO,   KC.EQL,  KC.RCBR, KC.PIPE, KC.ENT,  KC.TRNS,
@@ -821,7 +811,7 @@ Nana.keymap = [
         KC.NO,   fn.imsw, KC.NO,   KC.NO,   KC.TRNS, KC.NO,   KC.NO,
         KC.NO,   fn.imsw, KC.NO,   KC.NO,   KC.NO,   KC.NO,   KC.NO,
         KC_CADL, KC.NO,   KC_CBRK, KC.NO,   KC.VOLD, KC.NO,   KC.NO,
-        ANACAL,  KC.NO,   KC.NO,   KC.NO,   KC.NO,   KC.RELOAD,KC.NO,
+        fn.acal, KC.NO,   KC.NO,   KC.NO,   KC.NO,   KC.RELOAD,KC.NO,
         KC.F1,   KC.F3,   KC.F10,  KC.F12,  KC.NO,   KC.TRNS, KC.NO 
     ],
 
@@ -831,7 +821,7 @@ Nana.keymap = [
         KC.NO,   jp.ZI, jp.GE,   jp.PA, jp.GI, jp.NN,   KC.TRNS,
         KC.TRNS, jp.PI, jp.PU,   jp.PU, jp.PE, KC.TRNS, KC.SPC,
         KC.NO,   KC.NO, KC_SSPC, KC.NO, KC.NO, KC.NO,   KC.TRNS,
-        KC.NO,   KC.MO, KC.NO,   KC.NO, KC.NO, KC.NO,   KC.TRNS,
+        KC.NO,   KC.NO, KC.NO,   KC.NO, KC.NO, KC.NO,   KC.TRNS,
         KC.TRNS, jp.ZI, jp.PE,   jp.ZO, jp.PO, KC.NO,   KC.TRNS,
         jp.VU,   jp.DE, jp.ZE,   jp.DO, jp.PO, KC.NO,   KC.TRNS,
         KC.QUES, jp.DA, jp.ZA,   jp.DI, jp.DU, KC.NO,   KC.TRNS

@@ -7,7 +7,7 @@ import board
 import analogio
 import digitalio
 import microcontroller
-import usb_hid
+import usb_hid  
 import time
 import gc
 
@@ -291,8 +291,8 @@ class AnalogStick:
         self.deadzone = [1800,1800]
         self.asense = [1200,1200]
         self.amid = [33684,33400]
-        self.amax = [35000,35000]
-        self.amin = [24000,24000]
+        self.amax = [2000,2000]
+        self.amin = [-2000,-2000]
         self.move_cycle = 32
 
     def get_value(self):
@@ -314,8 +314,8 @@ class AnalogStick:
         Nana.blue_led.value = True # LED 操作
         time.sleep(0.5)
         # 最小最大値のリセット
-        self.amax = [36000,36000]
-        self.amin = [22000,22000]
+        self.amax = [2000,2000]
+        self.amin = [-2000,-2000]
         # 中心値の計測
         ax = self.stick_x.value
         ay = self.stick_y.value

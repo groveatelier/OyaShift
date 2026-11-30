@@ -291,9 +291,9 @@ class AnalogStick:
         self.stick_y = analogio.AnalogIn(board.GP27)
         self.deadzone = [1800,1800]
         self.asense = [1200,1200]
-        self.amid = [33684,33400]
-        self.amax = [35000,35000]
-        self.amin = [24000,24000]
+        self.amid = [32300,32000]
+        self.amax = [2000,2000]
+        self.amin = [-2000,-2000]
         self.move_cycle = 32
 
     def get_value(self):
@@ -312,11 +312,12 @@ class AnalogStick:
 
     # Calibration
     def analog_calibration(self):
+        print(f'min {self.amin}, max {self.amax}, mid {self.amid}')
         Nana.blue_led.value = True # LED 操作
         time.sleep(0.5)
         # 最小最大値のリセット
-        self.amax = [36000,36000]
-        self.amin = [22000,22000]
+        self.amax = [2000,2000]
+        self.amin = [-2000,-2000]
         # 中心値の計測
         ax = self.stick_x.value
         ay = self.stick_y.value
@@ -333,7 +334,7 @@ class AnalogStick:
         x_bre = cmax[0] - cmin[0]
         y_bre = cmax[1] - cmin[1]
         self.amid = [int(x_bre/2 + cmin[0]), int(y_bre/2 + cmin[1])]
-        self.deadzone = [x_bre+1600, y_bre+1600]
+        self.deadzone = [x_bre+1700, y_bre+1700]
         print(f'cx max-min, cy max-min: {x_bre}, {y_bre}')
         print(f'center, deadzone: {self.amid}, {self.deadzone}')
         self.analog_adjust()
@@ -787,7 +788,7 @@ Nana.keymap = [
         KC_CTLZ, KC.AT,   KC.DLR,  KC.TRNS, KC.ASTR, KC.RPRN, KC.TRNS,
         KC_STAB, KC.F6,   KC.F8,   KC.CIRC, KC.COLN, KC.COLN, KC_FCTL,
         KC.TRNS, KC.GRV,  KC.UNDS, KC.LBRC, KC.NO,   KC.RO,   KC.NO,
-        KC.CAPS, fn.ost,  KC.NO,   KC.LCBR, KC.TRNS, KC.TRNS, KC.TRNS,
+        KC_CAPS, fn.ost,  KC.NO,   KC.LCBR, KC.TRNS, KC.TRNS, KC.TRNS,
         KC.TRNS, KC.TRNS, KC.EQL,  KC.DEL,  KC.TRNS, KC.TRNS, KC.TRNS,
         KC.TILD, KC.NO,   KC.F9,   KC.RCBR, KC.PIPE, KC.ENT,  KC.TRNS,
         KC.F5,   KC.F7,   KC.PERC, KC.RBRC, KC.JYEN, KC_SENT, KC.TRNS,

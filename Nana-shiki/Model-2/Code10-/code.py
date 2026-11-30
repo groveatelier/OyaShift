@@ -38,11 +38,7 @@ class Wheel():
         self.phase = digitalio.DigitalInOut(board.GP19)
         self.phase.direction = digitalio.Direction.INPUT
         self.phase.pull = digitalio.Pull.UP
-        self.pos = True
-        self.dir = 0
-        self.chg = False
-        self.life = 0
-        self.prep = True
+        self.prea = True
 
     def is_rotate(self) -> int:
         def _get_dir(cur):
@@ -56,19 +52,11 @@ class Wheel():
             return
         phs = self.phase.value
         arm = self.arm.value
-        if self.pos != arm or self.prep != phs:
-            print(f'x {arm},{phs}')
-            self.prep = phs 
-        if self.pos is True and arm is False:
-            self.pos = arm
-            _get_dir(1 if phs else -1)
-            return self.dir
-        self.pos = arm
-        self.life += 1
-        if self.life > 512:
-            self.life = 0
-            self.dir = 0
-        return 0
+        dirc = 0
+        if self.prea != arm:
+            dirc = -1 if arm == phs else 1
+            self.prea = arm
+        return dirc
 
 # Hookの為だけの継承クラス
 class NanaKeyboard(KMKKeyboard):

@@ -779,7 +779,7 @@ Nana.keymap = [
         KC_STAB,KC.F6,  KC.F8,  KC.LBRC,KC.COLN,KC.COLN,KC.TRNS,
         KC.TRNS,KC.GRV, KC.UNDS,KC.LCBR,KC.NO,  KC.RO,  KC_FCTL,
         KC_CAPS,fn.ost, KC.NO,  KC.TRNS,KC.TRNS,KC.TRNS,KC.TRNS,
-        KC.TRNS,fn.ost, KC.TRNS,KC.DEL, KC.TRNS,KC.TRNS,KC.NO,
+        KC.TRNS,fn.ost, KC.TRNS,KC.NO,  KC.TRNS,KC.TRNS,KC.NO,
         KC.TILD,KC.NO,  KC.EQL, KC.RCBR,KC.PIPE,KC.ENT, KC.TRNS,
         KC.F5,  KC.F7,  KC.F9,  KC.RBRC,KC.JYEN,KC_SENT,KC.TRNS,
         KC.EXLM,KC.HASH,KC.PERC,KC.AMPR,KC.LPRN,KC.TRNS,KC.TRNS
@@ -787,7 +787,7 @@ Nana.keymap = [
 
     # Layer 5: RfA Layer
     [
-        KC.LANG5,KC.SLCK,fn.delf,fn.sel1,KC.INS, KC.NO,  KC.NO,
+        KC.LANG5,KC.SLCK,fn.delf,fn.sel1,KC.INS, KC.DEL, KC.NO,
         fn.indt, KC_CTLS,KC_CTLF,fn.dup, KC.UP,  KC.NO,  KC.TRNS,
         KC.TRNS, KC_CTLX,KC_CTLV,KC.NO,  KC.DOWN,KC.NO,  KC.SPC,
         KC.TRNS, KC.TRNS,KC.NO,  KC.TRNS,KC.DOWN,KC.TRNS,KC.TRNS,

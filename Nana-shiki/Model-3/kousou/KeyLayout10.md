@@ -56,7 +56,7 @@
 | 3 | Ctl+Z | ! | @ | # | $ | % |\|| ^ | & | * | ( | ) |  |
 | 2 | Sft+Tab | F5 | F6 | F7 | F8 | F9 |\|| [ | ] | : | IntlYen | : | Sft+Enter |
 | 1 |  | ~ | ` |  |  _ | = |\|| { | } |  | \| | IntlRo | Enter |
-| 0 | Caps | alt | OS |  |  | **_左親_** |\|| *IME ON | DEL | fnC | fnA | ctrl | num lock |
+| 0 | Caps | alt | OS |  |  | **_左親_** |\|| *IME ON |  | fnC | fnA | ctrl | num lock |
 | -1 | |||| L-BTN | ESC | ctrl0 | L-BTN | R-BTN ||||
 ||
 
@@ -64,7 +64,7 @@
 
 | 段 | 列1 | 2 | 3 | 4 | 5 | 6 |\|| 7 | 8 | 9 | 10 | 11 | 12 |
 |:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|
-| 3 | 全角<br/>半角 | Pause<br/>Break | Scroll<br/>Lock | | BS 2<br/>Top | DEL 2<br/>End | \|| SEL1L | Home | Ins | Page<br/>Up |  | BS |
+| 3 | 全角<br/>半角 | Pause<br/>Break | Scroll<br/>Lock | | BS 2<br/>Top | DEL 2<br/>End | \|| SEL1L | Home | Ins | Page<br/>Up | DEL | BS |
 | 2 | インデント | ひらがな | Ctl+S | かな | Ctl+F | Print<br/>Screen  |\|| DUP | End | Up | Page<br/>Down |  | Sft+Enter |
 | 1 | LSft | カタカナ | Ctl+X | Ctl+C | Ctl+V |  |\||  | Left | Down | Right |  | Enter |
 | 0 | ctrl | alt | meta |  |  |  |\|| 右親 | **_fnA_** | Down | **_fnA_** | ctrl | alt |

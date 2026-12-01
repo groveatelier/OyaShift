@@ -64,10 +64,10 @@
 
 | 段 | 列1 | 2 | 3 | 4 | 5 | 6 |\|| 7 | 8 | 9 | 10 | 11 | 12 |
 |:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|
-| 3 | 全角<br/>半角 | Pause<br/>Break | Scroll<br/>Lock | DEL<br/>1L | BS 2<br/>Top | DEL 2<br/>End | \|| SEL1L | Home | Ins | Page<br/>Up |  |  |
-| 2 | インデント | ひらがな | カタカナ | かな |  | Print<br/>Screen  |\|| DUP | End | Up | Page<br/>Down |  | Sft+Enter |
-| 1 | LSft | w無変換 | w変換 | Ctl+AC | Ctl+AV |  |\||  | Left | Down | Right |  | Enter |
-| 0 | ctrl | alt | meta |  |  | BS |\|| 右親 | **_fnA_** | Down | **_fnA_** | ctrl | alt |
+| 3 | 全角<br/>半角 | Pause<br/>Break | Scroll<br/>Lock | | BS 2<br/>Top | DEL 2<br/>End | \|| SEL1L | Home | Ins | Page<br/>Up |  | BS |
+| 2 | インデント | ひらがな | Ctl+S | かな | Ctl+F | Print<br/>Screen  |\|| DUP | End | Up | Page<br/>Down |  | Sft+Enter |
+| 1 | LSft | カタカナ | Ctl+X | Ctl+C | Ctl+V |  |\||  | Left | Down | Right |  | Enter |
+| 0 | ctrl | alt | meta |  |  |  |\|| 右親 | **_fnA_** | Down | **_fnA_** | ctrl | alt |
 | -1 | |||| L-BTN | ESC | Spc/LSft | L-BTN | R-BTN ||||
 ||
 
@@ -77,8 +77,8 @@
 | 段 | 列1 | 2 | 3 | 4 | 5 | 6 |\|| 7 | 8 | 9 | 10 | 11 | 12 |
 |:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|
 | 3 | Boot | F1 | F2 | F3 | F4 | F10 | \|| F11 | F12 | App1 | (prev) | Bri.up |  |
-| 2 |  | Analog Calib. | Sleep |  |  |  |\||  |  | App2 | (next) | Bri.<br/>down | Reload |
-| 1 |  | Ctl+Alt<br/> +Del |  |  |  | Ctrl+<br/> Break |\||  |  | mute | vol.<br/>down | vol.<br/>up |  |
+| 2 |  | Analog Calib. | Sleep |  | w無変換 | w変換 |\||  |  | App2 | (next) | Bri.<br/>down | Reload |
+| 1 |  | Ctl+Alt<br/> +Del |  | Ctl+AC | Ctl+AV | Ctrl+<br/> Break |\||  |  | mute | vol.<br/>down | vol.<br/>up |  |
 | 0 |  |  | IME<br/>SW | |  |  |\||  |  | **_fnC_** |  |  |  |
 ||
 

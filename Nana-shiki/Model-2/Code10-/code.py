@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式二型 (KMK_Firmware) 2026/11/30 [Layout10-] quietgrobeatelier
+# 七式二型 (KMK_Firmware) 2026/12/1 [Layout10-] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -289,11 +289,14 @@ class AnalogStick:
         # アナログスティック (GP26, GP27) 予備PIN GP28, GP29
         self.stick_x = analogio.AnalogIn(board.GP26)
         self.stick_y = analogio.AnalogIn(board.GP27)
+        self.init_parm()
+
+    def init_parm(self):
         self.deadzone = [1800,1800]
         self.asense = [1200,1200]
-        self.amid = [32300,32000]
-        self.amax = [2000,2000]
-        self.amin = [-2000,-2000]
+        self.amid = [32000,32000]
+        self.amax = [6000,6000]
+        self.amin = [-6000,-6000]
         self.move_cycle = 32
 
     def get_value(self):
@@ -316,8 +319,7 @@ class AnalogStick:
         Nana.blue_led.value = True # LED 操作
         time.sleep(0.5)
         # 最小最大値のリセット
-        self.amax = [2000,2000]
-        self.amin = [-2000,-2000]
+        self.init_parm()
         # 中心値の計測
         ax = self.stick_x.value
         ay = self.stick_y.value
@@ -509,11 +511,15 @@ KC_JSPC = KC.HT(KC.SPC, KC_FSFT, tap_time=220)
 KC_SSPC = KC.LSFT(KC.SPC) # Shift付き
 KC_SENT = KC.LSFT(KC.ENT)
 KC_STAB = KC.LSFT(KC.TAB)
-KC_CTLX = KC.LCTL(KC.X) # 一行削除
 KC_CAPS = KC.RSFT(KC.CAPS) # caps lock Windows/chrome で処理を合わせる為
 KC_CADL = KC.LCTL(KC.LALT(KC.DEL)) # Ctrl+Alt+Del
 KC_CBRK = KC.LCTL(KC.PAUS) # Ctrl+Break
+KC_CTLS = KC.LCTL(KC.S)
 KC_CTLZ = KC.LCTL(KC.Z)
+KC_CTLX = KC.LCTL(KC.X) # 一行削除
+KC_CTLC = KC.LCTL(KC.C)
+KC_CTLV = KC.LCTL(KC.V)
+KC_CTLF = KC.LCTL(KC.F)
 CSFT_R = KC_FSFT
 CSFT_L = KC_FSFT
 
@@ -563,9 +569,6 @@ def _dup_on(*args, **kwargs):
     queue_keys([KC.LCTL(KC.C), KC.LCTL(KC.V)])
 def _indent_on(*args, **kwargs):
     queue_keys([KC.HOME, KC.TAB])
-def _backspace_on(*args, **kwargs):
-    queue_keys([KC.BKSP])
-    Nana.ime_mode = 0
 def _analog_calib(*args, **kwargs):
     ast.analog_calibration()
 
@@ -588,7 +591,6 @@ Func_handlers = {
     'delb': _del_bk_on,
     'dup': _dup_on,
     'indt': _indent_on,
-    'bksp': _backspace_on,
     'acal': _analog_calib,
 }
 
@@ -744,7 +746,7 @@ Nana.keymap = [
         KC.LALT, CSFT_L,  KC.B,    KC_RFA,  KC_RFB,  KC.RCTL, fn.stck,
         KC.Z,    KC.C,    KC.G,    KC.M,    KC.DOT,  KC.RSFT, KC.MB_RMB,
         KC.A,    KC.D,    KC.T,    KC.J,    KC.L,    KC.ENT,  KC.MB_LMB,
-        KC.Q,    KC.E,    KC.ESC,  KC.U,    KC.O,    KC.BKSP, KC.MB_MMB
+        KC.Q,    KC.E,    KC.ESC,  KC.U,    KC.O,    KC.NO,   KC.MB_MMB
     ],
 
     # Layer 1: 日本語 Base Layer
@@ -797,32 +799,32 @@ Nana.keymap = [
 
     # Layer 5: RfA Layer
     [
-        KC.LANG5,KC.SLCK, fn.delf, KC.TRNS, KC.INS,  KC.NO,   fn.bksp,
-        fn.indt, KC.LANG3,KC.NO,   fn.sel1, KC.UP,   KC.NO,   KC.SPC,
-        KC.TRNS, fn.henk, fn.ctav, fn.dup,  KC.DOWN, KC.NO,   KC.TRNS,
+        KC.LANG5,KC.SLCK, fn.delf, KC.TRNS, KC.INS,  KC.NO,   KC.NO,
+        fn.indt, KC_CTLS, KC_CTLF, fn.sel1, KC.UP,   KC.NO,   KC.SPC,
+        KC.TRNS, KC_CTLX, KC_CTLV, fn.dup,  KC.DOWN, KC.NO,   KC.TRNS,
         KC.TRNS, KC.TRNS, KC.NO,   KC.TRNS, KC.DOWN, KC.TRNS, KC.TRNS,
         KC.TRNS, KC.TRNS, KC.TRNS, KC.TRNS, KC.TRNS, KC.TRNS, KC.TRNS,
-        fn.mhen, fn.ctac, KC.PSCR, KC.LEFT, KC.RGHT, KC.ENT,  KC.TRNS,
+        KC.LANG3,KC_CTLC, KC.PSCR, KC.LEFT, KC.RGHT, KC.ENT,  KC.TRNS,
         KC.LANG4,KC.KANA, fn.delb, KC.END,  KC.PGDN, KC_SENT, KC.TRNS,
-        KC.PAUS, KC_CTLX, KC.TRNS, KC.HOME, KC.PGUP, KC.TRNS, KC.TRNS
+        KC.PAUS, KC.NO,   KC.TRNS, KC.HOME, KC.PGUP, KC.BKSP, KC.TRNS
     ],
 
     # Layer 6: RfC Layer
     [
         fn.ripl, KC.F2,   KC.F4,   KC.TRNS, fn.app1, KC.BRIU, KC.NO,
-        KC.NO,   fn.slep, KC.NO,   KC.F11,  fn.app2, KC.BRID, KC.NO,
-        KC.NO,   KC.NO,   KC.NO,   KC.NO,   KC.MUTE, KC.VOLU, KC.NO,
+        KC.NO,   fn.slep, fn.mhen, KC.F11,  fn.app2, KC.BRID, KC.NO,
+        KC.NO,   KC.NO,   fn.ctav, KC.NO,   KC.MUTE, KC.VOLU, KC.NO,
         KC.NO,   fn.imsw, KC.NO,   KC.NO,   KC.TRNS, KC.NO,   KC.NO,
         KC.NO,   KC.TRNS, KC_CBRK, KC.NO,   KC.NO,   KC.NO,   KC.NO,
-        KC_CADL, KC.NO,   KC.NO,   KC.NO,   KC.VOLD, KC.NO,   KC.NO,
+        KC_CADL, fn.ctac, fn.henk, KC.NO,   KC.VOLD, KC.NO,   KC.NO,
         fn.acal, KC.NO,   KC.F10,  KC.NO,   KC.NO,   KC.RELOAD,KC.NO,
-        KC.F1,   KC.F3,   KC.TRNS, KC.F12,  KC.NO,   KC.TRMS, KC.NO
+        KC.F1,   KC.F3,   KC.TRNS, KC.F12,  KC.NO,   KC.TRNS, KC.NO
     ],
 
     # Layer 7: 半濁音 Layer
     [
         KC.NO,  jp.GA,jp.GO,  KC.TRNS,jp.GU,jp.PI,  KC.TRNS,
-        KC.NO,  jp.GI,jp.GE,  jp.PA,  jp.GI,jp.NN,  KC.SPC,
+        KC.NO,  jp.ZI,jp.GE,  jp.PA,  jp.GI,jp.NN,  KC.SPC,
         KC.TRNS,jp.PI,jp.PU,  jp.PA,  jp.PE,KC.TRNS,KC.TRNS,
         KC.NO,  KC.NO,KC_SSPC,jp.PU,  KC.NO,KC.NO,  KC.TRNS,
         KC.NO,  KC.NO,jp.PE,  KC.NO,  KC.NO,KC.NO,  KC.TRNS,

@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式二型 (KMK_Firmware) 2026/12/1 [Layout10] quietgrobeatelier
+# 七式二型 (KMK_Firmware) 2026/12/2 [Layout10] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -285,9 +285,9 @@ class AnalogStick:
     def init_parm(self):
         self.deadzone = [1800,1800]
         self.asense = [1200,1200]
-        self.amid = [33684,33400]
-        self.amax = [6000,6000]
-        self.amin = [-6000,-6000]
+        self.amid = [33700,33700]
+        self.amax = [12000,12000]
+        self.amin = [-14000,-14000]
         self.move_cycle = 32
 
     def get_value(self):
@@ -298,7 +298,7 @@ class AnalogStick:
     # アナログステック調整ルーチン
     def analog_adjust(self):
         def cal_maxmin(xy):
-            return int((self.amax[xy] - self.amid[xy] - self.deadzone[xy])/18), int((self.amid[xy] - self.amin[xy] - self.deadzone[xy])/18)
+            return int((self.amax[xy] - self.amid[xy] - self.deadzone[xy])/12), int((self.amid[xy] - self.amin[xy] - self.deadzone[xy])/12)
         x_sense = cal_maxmin(0)
         y_sense = cal_maxmin(1)
         self.asense = [int((x_sense[0]+x_sense[1])/2), int((y_sense[0]+y_sense[1])/2)]
@@ -307,6 +307,7 @@ class AnalogStick:
     # Calibration
     def analog_calibration(self):
         Nana.blue_led.value = True # LED 操作
+        print(f'Max:{self.amax}, Min:{self.amin}')
         time.sleep(0.5)
         # 最小最大値のリセット
         self.init_parm()
@@ -789,7 +790,7 @@ Nana.keymap = [
     [
         KC.LANG5,KC.SLCK,fn.delf,fn.sel1,KC.INS, KC.DEL, KC.NO,
         fn.indt, KC_CTLS,KC_CTLF,fn.dup, KC.UP,  KC.NO,  KC.TRNS,
-        KC.TRNS, KC_CTLX,KC_CTLV,KC.NO,  KC.DOWN,KC.NO,  KC.SPC,
+        KC.TRNS, KC_CTLX,KC_CTLV,KC.NO,  KC.NO,  KC.NO,  KC.SPC,
         KC.TRNS, KC.TRNS,KC.NO,  KC.TRNS,KC.DOWN,KC.TRNS,KC.TRNS,
         KC.TRNS, KC.TRNS,KC.TRNS,KC.TRNS,KC.TRNS,KC.TRNS,KC.TRNS,
         KC.LANG3,KC_CTLC,KC.NO,  KC.LEFT,KC.RGHT,KC.ENT, KC.TRNS,

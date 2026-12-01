@@ -66,7 +66,7 @@
 |:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|
 | 3 | 全角<br/>半角 | Pause<br/>Break | Scroll<br/>Lock | | BS 2<br/>Top | DEL 2<br/>End | \|| SEL1L | Home | Ins | Page<br/>Up | DEL | BS |
 | 2 | インデント | ひらがな | Ctl+S | かな | Ctl+F | Print<br/>Screen  |\|| DUP | End | Up | Page<br/>Down |  | Sft+Enter |
-| 1 | LSft | カタカナ | Ctl+X | Ctl+C | Ctl+V |  |\||  | Left | Down | Right |  | Enter |
+| 1 | LSft | カタカナ | Ctl+X | Ctl+C | Ctl+V |  |\||  | Left |  | Right |  | Enter |
 | 0 | ctrl | alt | meta |  |  |  |\|| 右親 | **_fnA_** | Down | **_fnA_** | ctrl | alt |
 | -1 | |||| L-BTN | ESC | Spc/LSft | L-BTN | R-BTN ||||
 ||

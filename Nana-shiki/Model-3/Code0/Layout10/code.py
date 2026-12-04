@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式二型 (KMK_Firmware) 2026/12/2 [Layout10] quietgrobeatelier
+# 七式二型 (KMK_Firmware) 2026/12/4 [Layout10] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -96,7 +96,7 @@ class NanaKeyboard(KMKKeyboard):
             if int_coord == 6:  # LOY
                 self.ime_mode = 128 if self.ime_mode != 0 else 1
             elif int_coord == 34:   # ROY
-                self.ime_mode = 256 if self.ime_mode != 0 else 2
+                self.ime_mode = 256 if self.ime_mode == 1 else 2
             elif int_coord == None:
                 pass
             else:
@@ -281,6 +281,7 @@ class AnalogStick:
         self.stick_x = analogio.AnalogIn(board.GP26)
         self.stick_y = analogio.AnalogIn(board.GP27)
         self.init_parm()
+        self.error = self.init_diag()
 
     def init_parm(self):
         self.deadzone = [1800,1800]
@@ -289,6 +290,11 @@ class AnalogStick:
         self.amax = [12000,12000]
         self.amin = [-14000,-14000]
         self.move_cycle = 32
+
+    def init_diag(self):
+        self.error = False
+        moved, x, y = self.get_move_value()
+        return moved
 
     def get_value(self):
         x_val = self.amid[0] - self.stick_x.value
@@ -331,6 +337,7 @@ class AnalogStick:
         print(f'cx max-min, cy max-min: {x_bre}, {y_bre}')
         print(f'center, deadzone: {self.amid}, {self.deadzone}')
         self.analog_adjust()
+        self.error = self.init_diag()
         Nana.blue_led.value = False # LED 操作
 
     # 最大最小値の更新
@@ -353,6 +360,9 @@ class AnalogStick:
             ccv = int((cv - (self.deadzone[xy] if cv > 0 else - self.deadzone[xy])) / self.asense[xy])
             ccv = ccv - 1 if ccv >= 2 else (ccv + 1 if ccv <= -2 else ccv)
             return ccv           
+
+        if self.error:
+            return False, 0, 0
 
         xval, yval = self.get_value()
         xx = 0
@@ -422,7 +432,7 @@ Nana.extensions.append(MediaKeys())
 # HoldTap & Combos を先頭に追加(時間監視処理優先の為)
 holdtap = HoldTap()
 combos = Combos()
-combos.timeout_ms = 45  # 同時押し判定時間（45ミリ秒）
+combos.timeout_ms = 60  # 同時押し判定時間（60ミリ秒）
 Nana.modules = [holdtap, combos] + Nana.modules  # 先頭へ追加
 
 # OSからの要求 (Caps Lock / Num Lock等) を取得する拡張機能
@@ -499,10 +509,12 @@ KC_FWIN = KC.LM(0, KC.LWIN)
 KC_FFC = KC.LM(6, KC_RFC)
 KC_USPC = KC.HT(KC.SPC, KC.LSFT, tap_time=220)
 KC_JSPC = KC.HT(KC.SPC, KC_FSFT, tap_time=220)
+KC_CAPS = KC.RSFT(KC.CAPS) # caps lock Windows/chrome で処理を合わせる為
+KC_CCTL = KC.HT(KC_CAPS, KC.LCTL, tap_time=800)
+KC_NCTL = KC.HT(KC.TG(2), KC.RCTL, tap_time=800)
 KC_SSPC = KC.LSFT(KC.SPC) # Shift付き
 KC_SENT = KC.LSFT(KC.ENT)
 KC_STAB = KC.LSFT(KC.TAB)
-KC_CAPS = KC.RSFT(KC.CAPS) # caps lock Windows/chrome で処理を合わせる為
 KC_CADL = KC.LCTL(KC.LALT(KC.DEL)) # Ctrl+Alt+Del
 KC_CBRK = KC.LCTL(KC.PAUS) # Ctrl+Break
 KC_CTLS = KC.LCTL(KC.S)
@@ -546,7 +558,8 @@ def _full_copy_on(*args, **kwargs):
     queue_keys([KC.LCTL(KC.A), KC.LCTL(KC.C)]) # 全コピー
     Nana.copied = True
 def _full_past_on(*args, **kwargs):
-    queue_keys([KC.LCTL(KC.A), KC.LCTL(KC.V)]) # 全ペースト
+    if Nana.copied:
+        queue_keys([KC.LCTL(KC.A), KC.LCTL(KC.V)]) # 全ペースト
     Nana.copied = False
 def _sel_one_on(*args, **kwargs):
     queue_keys([KC.HONE, KC.HOME, KC.RSFT(KC.DOWN)]) # 一行選択
@@ -731,8 +744,8 @@ Nana.keymap = [
         KC.ESC, KC.W,   KC.R,    KC.Y,    KC.I,   KC.P,   KC_LOY,
         KC.TAB, KC.S,   KC.F,    KC.H,    KC.K,   KC.SCLN,KC.MB_LMB,
         KC.LSFT,KC.X,   KC.V,    KC.N,    KC.COMM,KC.SLSH,KC_USPC,
-        KC.LCTL,KC.LWIN,KC.SPC,  KC.MB_RMB,KC_RFC,KC.RCTL,KC.ESC,
-        KC.LALT,KC.ESC, KC.MB_LMB,KC_RFA, KC_RFB, KC.RALT,KC_ROY,
+        KC_CCTL,KC.LWIN,KC.SPC,  KC.MB_RMB,KC_RFC,KC.RALT,KC.ESC,
+        KC.LALT,KC.ESC, KC.MB_LMB,KC_RFA, KC_RFB, KC_NCTL,KC_ROY,
         KC.Z,   KC.C,   KC.B,    KC.M,    KC.DOT, KC.RSFT,KC.MB_MMB,
         KC.A,   KC.D,   KC.G,    KC.J,    KC.L,   KC.ENT, fn.stck,
         KC.Q,   KC.E,   KC.T,    KC.U,    KC.O,   KC.NO,  KC.DEL
@@ -740,10 +753,10 @@ Nana.keymap = [
 
     # Layer 1: 日本語 Base Layer
     [
-        KC.NO,  jp.KA,  jp.KO,  jp.RA,   jp.KU,   KC.COMM, KC.TRNS,
+        KC.ESC, jp.KA,  jp.KO,  jp.RA,   jp.KU,   KC.COMM, KC.TRNS,
         KC.TRNS,jp.SI,  jp.KE,  jp.HA,   jp.KI,   jp.NN,   KC.TRNS,
         KC_HNDK,jp.HI,  jp.HU,  jp.ME,   jp.NE,   KC.TRNS, KC_JSPC,
-        KC_FCTL,KC_FWIN,KC.TRNS,KC.TRNS, KC_FFC,  KC_FCTL, KC.ESC,
+        KC.NO,  KC_FWIN,KC.TRNS,KC.TRNS, KC_FFC,  KC.NO,   KC.ESC,
         KC_FALT,KC.TRNS,KC.TRNS,KC.TRNS, KC.TRNS, KC_FALT, KC.TRNS,
         jp.ZDOT,jp.SU,  jp.HE,  jp.SO,   jp.HO,   KC_HNDK, KC.TRNS,
         KC.U,   jp.TE,  jp.SE,  jp.TO,   KC.I,    KC.TRNS, KC.TRNS,
@@ -755,7 +768,7 @@ Nana.keymap = [
         KC.TRNS,fn.lyrs,KC.DQUO,KC.CIRC,KC.N8,  KC.N0,  KC.TRNS,
         KC.TRNS,KC.RABK,KC.LPRN,KC.MINS,KC.N5,  KC.PLUS,KC.TRNS,
         KC.TRNS,KC.COMM,KC.UNDS,KC.ASTR,KC.N2,  KC.SLSH,KC.TRNS,
-        KC.TRNS,KC.TRNS,KC.TRNS,KC.TRNS,KC.N0,  KC.EQL, KC.TRNS,
+        KC.NO,  KC.TRNS,KC.TRNS,KC.TRNS,KC.N0,  KC.EQL, KC.TRNS,
         KC.TRNS,KC.TRNS,KC.TRNS,KC.TRNS,KC.DOT, KC.TRNS,KC.TRNS,
         KC.DOT, KC.NO,  KC.EQL, KC.N1,  KC.N3,  KC.TRNS,KC.TRNS,
         KC.LABK,KC.PLUS,KC.RPRN,KC.N4,  KC.N6,  KC.TRNS,KC.TRNS,
@@ -766,9 +779,9 @@ Nana.keymap = [
     [
         KC.ESC, KC.NO,  KC.DQUO,KC.CIRC,KC.N8,  KC.N0,  KC.NO,
         KC_STAB,KC.RABK,KC.LPRN,KC.MINS,KC.N5,  KC.PLUS,KC.TRNS,
-        KC.TRNS,KC.COMM,KC.UNDS,KC.ASTR,KC.N2,  KC.SLSH,KC_FCTL,
-        KC_CAPS,fn.ost, KC_SSPC,KC.TRNS,KC.N0,  KC.EQL, KC.TRNS,
-        KC.TRNS,fn.ost, KC.TRNS,KC.TRNS,KC.DOT, KC.TG(2),KC.TRNS,
+        KC.NO,  KC.COMM,KC.UNDS,KC.ASTR,KC.N2,  KC.SLSH,KC_FCTL,
+        KC.NO,  fn.ost, KC_SSPC,KC.TRNS,KC.N0,  KC.EQL, KC.TRNS,
+        KC.NO,  fn.ost, KC.TRNS,KC.TRNS,KC.DOT, KC.NO,  KC.TRNS,
         KC.DOT, KC.NO,  KC.EQL, KC.N1,  KC.N3,  KC.ENT, KC.TRNS,
         KC.LABK,KC.PLUS,KC.RPRN,KC.N4,  KC.N6,  KC_SENT,KC.TRNS,
         KC.QUES,KC.NO,  KC.QUOT,KC.N7,  KC.N9,  KC.TRNS,KC.TRNS
@@ -778,9 +791,9 @@ Nana.keymap = [
     [
         KC_CTLZ,KC.AT,  KC.DLR, KC.CIRC,KC.ASTR,KC.RPRN,KC.TRNS,
         KC_STAB,KC.F6,  KC.F8,  KC.LBRC,KC.COLN,KC.COLN,KC.TRNS,
-        KC.TRNS,KC.GRV, KC.UNDS,KC.LCBR,KC.NO,  KC.RO,  KC_FCTL,
-        KC_CAPS,fn.ost, KC.NO,  KC.TRNS,KC.TRNS,KC.TRNS,KC.TRNS,
-        KC.TRNS,fn.ost, KC.TRNS,KC.NO,  KC.TRNS,KC.TRNS,KC.NO,
+        KC.NO,  KC.GRV, KC.UNDS,KC.LCBR,KC.NO,  KC.RO,  KC_FCTL,
+        KC.NO,  fn.ost, KC.NO,  KC.TRNS,KC.TRNS,KC.NO,  KC.TRNS,
+        KC.NO,  fn.ost, KC.TRNS,KC.NO,  KC.TRNS,KC.NO,  KC.NO,
         KC.TILD,KC.NO,  KC.EQL, KC.RCBR,KC.PIPE,KC.ENT, KC.TRNS,
         KC.F5,  KC.F7,  KC.F9,  KC.RBRC,KC.JYEN,KC_SENT,KC.TRNS,
         KC.EXLM,KC.HASH,KC.PERC,KC.AMPR,KC.LPRN,KC.TRNS,KC.TRNS

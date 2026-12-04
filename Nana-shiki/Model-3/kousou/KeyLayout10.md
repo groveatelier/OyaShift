@@ -11,7 +11,7 @@
 | 3 | ESC | q | w | e | r | t |\|| y | u | i | o | p |  |
 | 2 | Tab | a | s | d | f | g |\|| h | j | k | l | ; | Enter |
 | 1 | LSft | z | x | c | v | b |\|| n | m | , | . | / | RSft |
-| 0 | ctrl | alt | meta |  | Spc | 左親 |\|| 右親 | fnA | fnC | fnA | ctrl | alt |
+| 0 | caps/<br/>ctrl | alt | meta |  | Spc | 左親 |\|| 右親 | fnA | fnC | fnA | alt | Nums/<br/>ctrl |
 | -1 | |||| L-BTN | ESC | Spc/LSft | L-BTN | R-BTN ||||
 ||
 
@@ -19,10 +19,10 @@
 
 | 段 | 列1 | 2 | 3 | 4 | 5 | 6 |\|| 7 | 8 | 9 | 10 | 11 | 12 |
 |:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|
-| 3 |  | 。 | か | た | こ | さ | \| | ら | ち | く | つ | 、 |  |
+| 3 | ESC | 。 | か | た | こ | さ | \| | ら | ち | く | つ | 、 |  |
 | 2 | Tab | う | し | て | け | せ |\|| は | と | き | い | ん | Enter |
 | 1 | 半濁音 | 。 | ひ | す | ふ | へ |\|| め | そ | ね | ほ | ・ | 半濁音 |
-| 0 | ctrl0 | alt0 | meta0 |  | Spc | 左親 |\|| 右親 | fnA | fnC | fnA | ctrl0 | alt0 |
+| 0 |  | alt0 | meta0 |  | Spc | 左親 |\|| 右親 | fnA | fnC | fnA | alt0 |  |
 | -1 | |||| L-BTN | ESC | sft0 | L-BTN | R-BTN ||||
 ||
 
@@ -33,7 +33,7 @@
 | 3 | ESC | ? |  |  | " | ' | \|| ^ | 7 | 8 | 9 | 0 |  |
 | 2 | Tab | < | > | + | ( | ) |\|| - | 4 | 5 | 6 | + | Enter |
 | 1 | LSft | . | , |  | _ | = |\|| * | 1 | 2 | 3 | / | RSft |
-| 0 | ctrl | alt | meta |  | Spc | 左親 |\|| 右親 | fnA | 0 | . | = | num unlock |
+| 0 | | alt0 | meta |  | Spc | 左親 |\|| 右親 | fnA | 0 | . | = | num unlock |
 | -1 | |||| L-BTN | ESC | Spc | L-BTN | R-BTN ||||
 ||
 
@@ -44,7 +44,7 @@
 | 3 | ESC | ? |  |  | " | ' |\|| ^ | 7 | 8 | 9 | 0 |  |
 | 2 | Sft+Tab | < | > | + | ( | ) |\|| - | 4 | 5 | 6 | + | Sft+Enter |
 | 1 |  | . | , |  | _ | = |\|| * | 1 | 2 | 3 | / | Enter |
-| 0 | Caps | alt | OS |  | Sft+Spc | *IME OFF |\|| **_右親_** |  | 0 | . | = | num lock |
+| 0 |  | | OS |  | Sft+Spc | *IME OFF |\|| **_右親_** |  | 0 | . | = |  |
 | -1 | |||| L-BTN | ESC | ctrl0 | L-BTN | R-BTN ||||
 ||
 
@@ -56,7 +56,7 @@
 | 3 | Ctl+Z | ! | @ | # | $ | % |\|| ^ | & | * | ( | ) |  |
 | 2 | Sft+Tab | F5 | F6 | F7 | F8 | F9 |\|| [ | ] | : | IntlYen | : | Sft+Enter |
 | 1 |  | ~ | ` |  |  _ | = |\|| { | } |  | \| | IntlRo | Enter |
-| 0 | Caps | alt | OS |  |  | **_左親_** |\|| *IME ON |  | fnC | fnA | ctrl | num lock |
+| 0 |  |  | OS |  |  | **_左親_** |\|| *IME ON |  | fnC |  |  |  |
 | -1 | |||| L-BTN | ESC | ctrl0 | L-BTN | R-BTN ||||
 ||
 
@@ -67,7 +67,7 @@
 | 3 | 全角<br/>半角 | Pause<br/>Break | Scroll<br/>Lock | | BS 2<br/>Top | DEL 2<br/>End | \|| SEL1L | Home | Ins | Page<br/>Up | DEL | BS |
 | 2 | インデント | ひらがな | Ctl+S | かな | Ctl+F | Print<br/>Screen  |\|| DUP | End | Up | Page<br/>Down |  | Sft+Enter |
 | 1 | LSft | カタカナ | Ctl+X | Ctl+C | Ctl+V |  |\||  | Left |  | Right |  | Enter |
-| 0 | ctrl | alt | meta |  |  |  |\|| 右親 | **_fnA_** | Down | **_fnA_** | ctrl | alt |
+| 0 |  |  |  |  |  |  |\||  | **_fnA_** | Down | **_fnA_** |  |  |
 | -1 | |||| L-BTN | ESC | Spc/LSft | L-BTN | R-BTN ||||
 ||
 

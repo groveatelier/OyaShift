@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式二型 (KMK_Firmware) 2026/12/4 [Layout10] quietgrobeatelier
+# 七式三型 (KMK_Firmware) 2026/12/4 [Layout10] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False

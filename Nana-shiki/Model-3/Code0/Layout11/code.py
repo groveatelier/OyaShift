@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式三型 (KMK_Firmware) 2026/12/5 [Layout11] quietgrobeatelier
+# 七式三型 (KMK_Firmware) 2026/12/7 [Layout11] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -63,7 +63,7 @@ class NanaKeyboard(KMKKeyboard):
     def __init__(self) -> None:
         super().__init__()
         self.key_time = -1
-        self.prev_layer = 0
+        self.prev_layer = 8
         self.gc_exec = False
         self.stick_md = True
         self.lock_status = None

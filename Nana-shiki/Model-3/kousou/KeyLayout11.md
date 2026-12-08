@@ -22,7 +22,7 @@
 | 3 | ESC | 。 | か | た | こ | さ | \| | ら | ち | く | つ | 、 |  |
 | 2 | Tab | う | し | て | け | せ |\|| は | と | き | い | ん | Enter |
 | 1 | 半濁音 | 。 | ひ | す | ふ | へ |\|| め | そ | ね | ほ | ・ | 半濁音 |
-| 0 |  | alt0 | meta0 |  | Spc/fnA | 左親 |\|| 右親 | fnA | fnC | fnA | alt0 |  |
+| 0 | caps | alt0 | meta0 |  | Spc/fnA | 左親 |\|| 右親 | fnA | fnC | fnA | alt0 | Num |
 | -1 | |||| L-BTN | ESC | sft0 | L-BTN | R-BTN ||||
 ||
 
@@ -45,7 +45,7 @@
 | 2 | Sft+Tab | < | > | + | ( | ) |\|| - | 4 | 5 | 6 | + | Sft+Enter |
 | 1 |  | . | , |  | _ | = |\|| * | 1 | 2 | 3 | / | Enter |
 | 0 |  | | OS |  | Sft+Spc | *IME OFF |\|| **_右親_** |  | 0 | . | = |  |
-| -1 | |||| L-BTN | ESC | ctrl0 | L-BTN | R-BTN ||||
+| -1 | |||| L-BTN | ESC | Sft+Spc | L-BTN | R-BTN ||||
 ||
 
 
@@ -57,18 +57,18 @@
 | 2 | Sft+Tab | F5 | F6 | F7 | F8 | F9 |\|| [ | ] | : | IntlYen | : | Sft+Enter |
 | 1 |  | ~ | ` |  |  _ | = |\|| { | } |  | \| | IntlRo | Enter |
 | 0 |  |  | OS |  |  | **_左親_** |\|| *IME ON |  | fnC |  |  |  |
-| -1 | |||| L-BTN | ESC | ctrl0 | L-BTN | R-BTN ||||
+| -1 | |||| L-BTN | ESC | Sft+Spc | L-BTN | R-BTN ||||
 ||
 
 **レイヤー 伍** : FnA
 
 | 段 | 列1 | 2 | 3 | 4 | 5 | 6 |\|| 7 | 8 | 9 | 10 | 11 | 12 |
 |:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|
-| 3 | Ctl+Z | |  |　Ctl+E | BS 2<br/>Top | DEL 2<br/>End | \|| SEL1L | Home | Ins | Page<br/>Up | DEL | BS |
-| 2 | インデント | Ctl+A | Ctl+S |  | Ctl+F |   |\|| DUP | End | Up | Page<br/>Down |  | Sft+Enter |
-| 1 | LSft |  | Ctl+X | Ctl+C | Ctl+V |  |\||  | Left |  | Right |  | Enter |
+| 3 | Ctl+Z | |  |　Ctl+E | BS 2<br/>Top | DEL 2<br/>End | \|| SEL1L | Home | Ins | Page<br/>Up |  | BS |
+| 2 | インデント | Ctl+A | Ctl+S |  | Ctl+F |   |\|| DUP | End | Up | Page<br/>Down | DEL | Sft+Enter |
+| 1 | LSft |  | Ctl+X | Ctl+C | Ctl+V |  |\||  | Left |  | Right |  | DEL |
 | 0 | Print<br/>Screen |  | Spc |  | **_fnA_** |  |\||  | **_fnA_** | Down | **_fnA_** |  |  |
-| -1 | |||| L-BTN | ESC | Spc | L-BTN | R-BTN ||||
+| -1 | |||| L-BTN | ESC | ctl0 | L-BTN | R-BTN ||||
 ||
 
 

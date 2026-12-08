@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式三型 (KMK_Firmware) 2026/12/7 [Layout11] quietgrobeatelier
+# 七式三型 (KMK_Firmware) 2026/12/8 [Layout11] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -756,8 +756,8 @@ Nana.keymap = [
         KC.ESC, jp.KA,  jp.KO,  jp.RA,   jp.KU,   KC.COMM, KC.TRNS,
         KC.TRNS,jp.SI,  jp.KE,  jp.HA,   jp.KI,   jp.NN,   KC.TRNS,
         KC_HNDK,jp.HI,  jp.HU,  jp.ME,   jp.NE,   KC.TRNS, KC_JSPC,
-        KC.NO,  KC_FWIN,KC.TRNS,KC.TRNS, KC_FFC,  KC.NO,   KC.ESC,
-        KC_FALT,KC.TRNS,KC.TRNS,KC.TRNS, KC.TRNS, KC_FALT, KC.TRNS,
+        KC_CAPS,KC_FWIN,KC.TRNS,KC.TRNS, KC_FFC,  KC_FALT, KC.ESC,
+        KC_FALT,KC.TRNS,KC.TRNS,KC.TRNS, KC.TRNS, KC.TG(2),KC.TRNS,
         jp.ZDOT,jp.SU,  jp.HE,  jp.SO,   jp.HO,   KC_HNDK, KC.TRNS,
         KC.U,   jp.TE,  jp.SE,  jp.TO,   KC.I,    KC.TRNS, KC.TRNS,
         jp.QDOT,jp.TA,  jp.SA,  jp.TI,   jp.TU,   KC.TRNS, KC.TRNS
@@ -779,7 +779,7 @@ Nana.keymap = [
     [
         KC.ESC, KC.NO,  KC.DQUO,KC.CIRC,KC.N8,  KC.N0,  KC.NO,
         KC_STAB,KC.RABK,KC.LPRN,KC.MINS,KC.N5,  KC.PLUS,KC.TRNS,
-        KC.NO,  KC.COMM,KC.UNDS,KC.ASTR,KC.N2,  KC.SLSH,KC_FCTL,
+        KC.NO,  KC.COMM,KC.UNDS,KC.ASTR,KC.N2,  KC.SLSH,KC_SSPC,
         KC.NO,  fn.ost, KC_SSPC,KC.TRNS,KC.N0,  KC.EQL, KC.TRNS,
         KC.NO,  fn.ost, KC.TRNS,KC.TRNS,KC.DOT, KC.NO,  KC.TRNS,
         KC.DOT, KC.NO,  KC.EQL, KC.N1,  KC.N3,  KC.ENT, KC.TRNS,
@@ -791,7 +791,7 @@ Nana.keymap = [
     [
         KC_CTLZ,KC.AT,  KC.DLR, KC.CIRC,KC.ASTR,KC.RPRN,KC.TRNS,
         KC_STAB,KC.F6,  KC.F8,  KC.LBRC,KC.COLN,KC.COLN,KC.TRNS,
-        KC.NO,  KC.GRV, KC.UNDS,KC.LCBR,KC.NO,  KC.RO,  KC_FCTL,
+        KC.NO,  KC.GRV, KC.UNDS,KC.LCBR,KC.NO,  KC.RO,  KC_SSPC,
         KC.NO,  fn.ost, KC.NO,  KC.TRNS,KC.TRNS,KC.NO,  KC.TRNS,
         KC.NO,  fn.ost, KC.TRNS,KC.NO,  KC.TRNS,KC.NO,  KC.NO,
         KC.TILD,KC.NO,  KC.EQL, KC.RCBR,KC.PIPE,KC.ENT, KC.TRNS,
@@ -801,12 +801,12 @@ Nana.keymap = [
 
     # Layer 5: RfA Layer
     [
-        KC_CTLZ, KC.NO,  fn.delf,fn.sel1,KC.INS, KC.DEL, KC.NO,
-        fn.indt, KC_CTLS,KC_CTLF,fn.dup, KC.UP,  KC.NO,  KC.TRNS,
-        KC.TRNS, KC_CTLX,KC_CTLV,KC.NO,  KC.NO,  KC.NO,  KC.SPC,
+        KC_CTLZ, KC.NO,  fn.delf,fn.sel1,KC.INS, KC.NO,  KC.NO,
+        fn.indt, KC_CTLS,KC_CTLF,fn.dup, KC.UP,  KC.DEL, KC.TRNS,
+        KC.TRNS, KC_CTLX,KC_CTLV,KC.NO,  KC.NO,  KC.NO,  KC_FCTL,
         KC.PSCR, KC.SPC, KC.NO,  KC.TRNS,KC.DOWN,KC.TRNS,KC.TRNS,
         KC.TRNS, KC.TRNS,KC.TRNS,KC.TRNS,KC.TRNS,KC.TRNS,KC.TRNS,
-        KC.NO,   KC_CTLC,KC.NO,  KC.LEFT,KC.RGHT,KC.ENT, KC.TRNS,
+        KC.NO,   KC_CTLC,KC.NO,  KC.LEFT,KC.RGHT,KC.DEL, KC.TRNS,
         KC_CTLA, KC.NO,  KC.NO,  KC.END, KC.PGDN,KC_SENT,KC.TRNS,
         KC.NO,   KC_CTLE,fn.delb,KC.HOME,KC.PGUP,KC.BKSP,KC.TRNS
     ],

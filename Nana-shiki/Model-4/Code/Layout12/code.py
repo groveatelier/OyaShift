@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式四型 (KMK_Firmware) 2026/12/6 [Layout12] quietgrobeatelier
+# 七式四型 (KMK_Firmware) 2026/12/8 [Layout12] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -231,13 +231,13 @@ class NanaKeyboard(KMKKeyboard):
     def color_led(self):
         # Layer及びOS情報をもとにLEDを設定
         cur_rgb = [0,0,0]
+        self.winled = 0
         cur_layer = self.active_layers[0] if self.active_layers else 0
         if cur_layer == 0:
             if self.os:
                 cur_rgb[1] = 8
             else:
                 cur_rgb[0] = 16
-                self.winled = 0
                 if self.lock_status.get_caps_lock():
                     self.winled = 1
                 if self.lock_status.get_scroll_lock():
@@ -767,8 +767,8 @@ Nana.keymap = [
         KC.ESC, jp.KA,  jp.KO,  jp.RA,   jp.KU,  KC.COMM, KC.TRNS,
         KC.TRNS,jp.SI,  jp.KE,  jp.HA,   jp.KI,  jp.NN,   KC.TRNS,
         KC_HNDK,jp.HI,  jp.HU,  jp.ME,   jp.NE,  KC.TRNS, KC.TRNS,
-        KC_FCTL,KC_FWIN,KC.SPC, KC.TRNS, KC.TRNS,KC.FALT, KC_SSPC,
-        KC_FALT,KC.TRNS,KC.TRNS,KC.TRNS, KC_FFC, KC_FCTL, KC.SPC,
+        KC.CAPS,KC_FWIN,KC.SPC, KC.TRNS, KC.TRNS,KC.FALT, KC_SSPC,
+        KC_FALT,KC.TRNS,KC.TRNS,KC.TRNS, KC_FFC, KC.TG(2),KC.SPC,
         jp.ZDOT,jp.SU,  jp.HE,  jp.SO,   jp.HO,  KC_HNDK, KC.TRNS,
         KC.U,   jp.TE,  jp.SE,  jp.TO,   KC.I,   KC.TRNS, KC.TRNS,
         jp.QDOT,jp.TA,  jp.SA,  jp.TI,   jp.TU,  KC.TRNS, KC.TRNS
@@ -779,7 +779,7 @@ Nana.keymap = [
         KC.TRNS,fn.lyrs,KC.DQUO,KC.ASTR,KC.N7, KC.N9,  KC.TRNS,
         KC.TRNS,KC.RABK,KC.LPRN,KC.MINS,KC.N4, KC.N6,  KC.TRNS,
         KC.NO,  KC.COMM,KC.UNDS,KC.EQL, KC.N1, KC.N3,  KC.TRNS,
-        KC_FCTL,KC.TRNS,KC.SPC, KC.TRNS,KC.NO, KC.DOT, KC.TRNS,
+        KC.NO,  KC.TRNS,KC.SPC, KC.TRNS,KC.NO, KC.DOT, KC.TRNS,
         KC_FALT,KC.TRNS,KC.TRNS,KC.TRNS,KC.N0, KC.TRNS,KC.TRNS,
         KC.DOT, KC.NO,  KC.EQL, KC.COMM,KC.N2, KC.NO,  KC.TRNS,
         KC.LABK,KC.PLUS,KC.RPRN,KC.PLUS,KC.N5, KC.ENT, KC.TRNS,
@@ -789,8 +789,8 @@ Nana.keymap = [
     # Layer 3: ROY Layer
     [
         KC.ESC, KC.NO,  KC.DQUO,KC.ASTR,KC.N7, KC.N9,  KC.NO,
-        KC_STAB,KC.RABK,KC.LPRN,KC.MINS,KC.N4, KC.N6,KC.TRNS,
-        KC.NO,  KC.COMM,KC.UNDS,KC.EQL, KC.N1, KC.N3,KC_FCTL,
+        KC_STAB,KC.RABK,KC.LPRN,KC.MINS,KC.N4, KC.N6,  KC.TRNS,
+        KC.NO,  KC.COMM,KC.UNDS,KC.EQL, KC.N1, KC.N3,  KC_FCTL,
         KC.NO,  fn.ost, KC_SSPC,KC.TRNS,KC.NO, KC.DOT, KC.TRNS,
         KC_FALT,KC.TRNS,KC.TRNS,KC.NO,  KC.N0, KC.NO,  KC.TRNS,
         KC.DOT, KC.NO,  KC.EQL, KC.COMM,KC.N2, KC.ENT, KC.TRNS,
@@ -812,26 +812,26 @@ Nana.keymap = [
 
     # Layer 5: RfA Layer
     [
-        KC_CTLZ, KC.NO,  fn.delf,fn.sel1,KC.HOME,KC.PGUP,KC.TRNS,
-        fn.indt, KC_CTLS,KC_CTLF,fn.dup, KC.END, KC.PGDN,KC.TRNS,
-        KC.TRNS, KC_CTLX,KC_CTLV,KC.NO,  KC.LEFT,KC.RGHT,KC.TRNS,
+        KC_CTLZ, KC.NO,  fn.delf,fn.sel1,KC.INS, KC.NO,  KC.TRNS,
+        fn.indt, KC_CTLS,KC_CTLF,fn.dup, KC.UP,  KC.DEL, KC.TRNS,
+        KC.TRNS, KC_CTLX,KC_CTLV,KC.NO,  KC.DOWN,KC.NO,  KC.TRNS,
         KC.PSCR, KC.SPC, KC.NO,  KC.NO,  KC.NO,  KC.NO,  KC.TRNS,
         KC.TRNS, KC.NO,  KC.TRNS,KC.TRNS,KC.NO,  KC.NO,  KC.TRNS,
-        KC.NO,   KC_CTLC,KC.NO,  KC.NO,  KC.DOWN,KC.ENT, KC.TRNS,
-        KC_CTLA, KC.NO,  KC.NO,  KC.NO,  KC.UP,  KC_SENT,KC.TRNS,
-        KC.NO,   KC_CTLE,fn.delb,KC.NO,  KC.INS, KC.BKSP,KC.TRNS
+        KC.NO,   KC_CTLC,KC.NO,  KC.LEFT,KC.RGHT,KC.DEL, KC.TRNS,
+        KC_CTLA, KC.NO,  KC.NO,  KC.END, KC.PGDN,KC_SENT,KC.TRNS,
+        KC.NO,   KC_CTLE,fn.delb,KC.HOME,KC.PGUP,KC.BKSP,KC.TRNS
     ],
 
     # Layer 6: RfC Layer
     [
-        fn.ripl,KC.F2,  KC.F4,  KC.F11, fn.app1,KC.BRIU,KC.NO,
+        fn.ripl,KC.F2,  KC.F4,  KC.F11, fn.app1,KC.BRIU, KC.NO,
         KC.NO,  fn.slep,fn.mhen,KC.LANG5,fn.app2,KC.BRID,KC.NO,
-        KC.NO,  KC.NO,  fn.ctav,KC.KANA,KC.MUTE,KC.VOLU,KC.NO,
-        KC.PAUS,fn.imsw,KC.NO,  KC.NO,  KC.NO,  KC.NO,  KC.NO,
-        KC.NO,  KC.NO,  KC.NO,  KC.NO,  KC.TRNS,KC.SLCK,KC.NO,
+        KC.NO,  KC.NO,  fn.ctav,KC.KANA,KC.MUTE,KC.VOLU, KC.NO,
+        KC.PAUS,fn.imsw,KC.NO,  KC.NO,  KC.NO,  KC.NO,   KC.NO,
+        KC.NO,  KC.NO,  KC.NO,  KC.NO,  KC.TRNS,KC.SLCK, KC.NO,
         KC_CADL,fn.ctac,KC_CBRK,KC.LANG4,KC.VOLD,KC.NO,  KC.NO,
-        fn.acal,KC.NO,  fn.henk,KC.LANG3,KC.NO, KC.RELOAD,KC.NO,
-        KC.F1,  KC.F3,  KC.F10, KC.F12,  KC.NO, KC.NO,  KC.NO 
+        fn.acal,KC.NO,  fn.henk,KC.LANG3,KC.NO,KC.RELOAD,KC.NO,
+        KC.F1,  KC.F3,  KC.F10, KC.F12,  KC.NO, KC.NO,   KC.NO 
     ],
 
     # Layer 7: 半濁音 Layer

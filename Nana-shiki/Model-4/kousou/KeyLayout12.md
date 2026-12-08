@@ -64,9 +64,9 @@
 
 | 段 | 列1 | 2 | 3 | 4 | 5 | 6 |\|| 7 | 8 | 9 | 10 | 11 | 12 |
 |:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|
-| 3 | Ctl+Z | |  |　Ctl+E | BS 2<br/>Top | DEL 2<br/>End | \|| SEL1L |  | Home | Ins | Page<br/>Up | BS |
-| 2 | インデント | Ctl+A | Ctl+S |  | Ctl+F |   |\|| DUP |  | End | Up | Page<br/>Down | Sft+Enter |
-| 1 | LSft |  | Ctl+X | Ctl+C | Ctl+V |  |\||  | | Left | Down | Right | DEL |
+| 3 | Ctl+Z | |  |　Ctl+E | BS 2<br/>Top | DEL 2<br/>End | \|| SEL1L | Home | Ins | Page<br/>Up | | BS |
+| 2 | インデント | Ctl+A | Ctl+S |  | Ctl+F |   |\|| DUP | End | Up | Page<br/>Down | DEL | Sft+Enter |
+| 1 | LSft |  | Ctl+X | Ctl+C | Ctl+V |  |\||  | Left | Down | Right | | DEL |
 | 0 | Print<br/>Screen |  | Spc |  | **_fnA_** |  |\||  | **_fnA_** |  |  |  |  |
 | -1 | ||||| Spc |\|| Spc | |||||
 ||

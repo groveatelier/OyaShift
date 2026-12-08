@@ -220,13 +220,13 @@ class NanaKeyboard(KMKKeyboard):
     def color_led(self):
         # Layer及びOS情報をもとにLEDを設定
         cur_rgb = [0,0,0]
+        self.winled = 0
         cur_layer = self.active_layers[0] if self.active_layers else 0
         if cur_layer == 0:
             if self.os:
                 cur_rgb[1] = 8
             else:
                 cur_rgb[0] = 16
-                self.winled = 0
                 if self.lock_status.get_caps_lock():
                     self.winled = 1
                 if self.lock_status.get_scroll_lock():
@@ -756,7 +756,7 @@ Nana.keymap = [
         KC.ESC, jp.KA,  jp.KO,  jp.RA,   jp.KU,   KC.COMM, KC.TRNS,
         KC.TRNS,jp.SI,  jp.KE,  jp.HA,   jp.KI,   jp.NN,   KC.TRNS,
         KC_HNDK,jp.HI,  jp.HU,  jp.ME,   jp.NE,   KC.TRNS, KC_JSPC,
-        KC_CAPS,KC_FWIN,KC.TRNS,KC.TRNS, KC_FFC,  KC_FALT, KC.ESC,
+        KC.CAPS,KC_FWIN,KC.TRNS,KC.TRNS, KC_FFC,  KC_FALT, KC.ESC,
         KC_FALT,KC.TRNS,KC.TRNS,KC.TRNS, KC.TRNS, KC.TG(2),KC.TRNS,
         jp.ZDOT,jp.SU,  jp.HE,  jp.SO,   jp.HO,   KC_HNDK, KC.TRNS,
         KC.U,   jp.TE,  jp.SE,  jp.TO,   KC.I,    KC.TRNS, KC.TRNS,

@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式四型 (KMK_Firmware) 2026/12/8 [Layout12] quietgrobeatelier
+# 七式四型 (KMK_Firmware) 2026/12/9 [Layout12] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -99,9 +99,9 @@ class NanaKeyboard(KMKKeyboard):
         self, key: Key, is_pressed: bool, int_coord: Optional[int] = None
     ) -> None:
         if is_pressed:
-            if int_coord == 6:  # LOY
+            if int_coord == 30:  # LOY
                 self.ime_mode = 128 if self.ime_mode != 0 else 1
-            elif int_coord == 34:   # ROY
+            elif int_coord == 24: # ROY
                 self.ime_mode = 256 if self.ime_mode == 1 else 2
             elif int_coord == None:
                 pass

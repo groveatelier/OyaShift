@@ -411,7 +411,7 @@ import kmk.extensions.keymap_extras.keymap_jp
 # 行（Rows）ピンの指定: Pin0 〜 Pin7
 Nana.row_pins = (
     board.GP0,
-    board.GP1,
+    board.GP17,
     board.GP2,
     board.GP3,
     board.GP4,
@@ -767,8 +767,8 @@ Nana.keymap = [
         KC.ESC, jp.KA,  jp.KO,  jp.RA,   jp.KU,  KC.COMM,KC.TRNS,
         KC.TRNS,jp.SI,  jp.KE,  jp.HA,   jp.KI,  jp.NN,  KC.TRNS,
         KC_HNDK,jp.HI,  jp.HU,  jp.ME,   jp.NE,  KC.TRNS,KC.TRNS,
-        KC.CAPS,KC_FWIN,KC.SPC, KC.TRNS, KC.TRNS,KC.FALT,KC_SSPC,
-        KC_FALT,KC.TRNS,KC.TRNS,KC.TRNS, KC_FFC, KC.TG(2),KC.SPC,
+        KC.CAPS,KC_FWIN,KC.SPC, KC.TRNS, KC.TRNS,KC.FALT,KC_FSFT,
+        KC_FALT,KC.TRNS,KC.TRNS,KC.TRNS, KC_FFC, KC.TG(2),KC_FSFT,
         jp.ZDOT,jp.SU,  jp.HE,  jp.SO,   jp.HO,  KC_HNDK,KC.TRNS,
         KC.U,   jp.TE,  jp.SE,  jp.TO,   KC.I,   KC.TRNS,KC.TRNS,
         jp.QDOT,jp.TA,  jp.SA,  jp.TI,   jp.TU,  KC.TRNS,KC.TRNS

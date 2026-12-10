@@ -764,26 +764,26 @@ Nana.keymap = [
 
     # Layer 1: 日本語 Base Layer
     [
-        KC.ESC, jp.KA,  jp.KO,  jp.RA,   jp.KU,  KC.COMM, KC.TRNS,
-        KC.TRNS,jp.SI,  jp.KE,  jp.HA,   jp.KI,  jp.NN,   KC.TRNS,
-        KC_HNDK,jp.HI,  jp.HU,  jp.ME,   jp.NE,  KC.TRNS, KC.TRNS,
-        KC.CAPS,KC_FWIN,KC.SPC, KC.TRNS, KC.TRNS,KC.FALT, KC_SSPC,
+        KC.ESC, jp.KA,  jp.KO,  jp.RA,   jp.KU,  KC.COMM,KC.TRNS,
+        KC.TRNS,jp.SI,  jp.KE,  jp.HA,   jp.KI,  jp.NN,  KC.TRNS,
+        KC_HNDK,jp.HI,  jp.HU,  jp.ME,   jp.NE,  KC.TRNS,KC.TRNS,
+        KC.CAPS,KC_FWIN,KC.SPC, KC.TRNS, KC.TRNS,KC.FALT,KC_SSPC,
         KC_FALT,KC.TRNS,KC.TRNS,KC.TRNS, KC_FFC, KC.TG(2),KC.SPC,
-        jp.ZDOT,jp.SU,  jp.HE,  jp.SO,   jp.HO,  KC_HNDK, KC.TRNS,
-        KC.U,   jp.TE,  jp.SE,  jp.TO,   KC.I,   KC.TRNS, KC.TRNS,
-        jp.QDOT,jp.TA,  jp.SA,  jp.TI,   jp.TU,  KC.TRNS, KC.TRNS
+        jp.ZDOT,jp.SU,  jp.HE,  jp.SO,   jp.HO,  KC_HNDK,KC.TRNS,
+        KC.U,   jp.TE,  jp.SE,  jp.TO,   KC.I,   KC.TRNS,KC.TRNS,
+        jp.QDOT,jp.TA,  jp.SA,  jp.TI,   jp.TU,  KC.TRNS,KC.TRNS
     ],
 
     # Layer 2: Num Lock
     [
-        KC.TRNS,fn.lyrs,KC.DQUO,KC.COMM,KC.N8, KC.ASTR,  KC.TRNS,
-        KC.TRNS,KC.RABK,KC.LPRN,KC.MINS,KC.N5, KC.PLUS,  KC.TRNS,
-        KC.NO,  KC.COMM,KC.UNDS,KC.EQL, KC.N2, KC.SLSH,  KC.TRNS,
+        KC.TRNS,fn.lyrs,KC.DQUO,KC.COMM,KC.N8, KC.ASTR,KC.TRNS,
+        KC.TRNS,KC.RABK,KC.LPRN,KC.MINS,KC.N5, KC.PLUS,KC.TRNS,
+        KC.NO,  KC.COMM,KC.UNDS,KC.EQL, KC.N2, KC.SLSH,KC.TRNS,
         KC.NO,  KC.TRNS,KC.SPC, KC.TRNS,KC.NO, KC.DOT, KC.TRNS,
-        KC_FALT,KC.TRNS,KC.TRNS,KC.NO,  KC.N0, KC.TRNS,KC.TRNS,
+        KC_FALT,KC.TRNS,KC.TRNS,KC.TRNS,KC.N0, KC.TRNS,KC.TRNS,
         KC.DOT, KC.NO,  KC.EQL, KC.N1,  KC.N3, KC.NO,  KC.TRNS,
         KC.LABK,KC.PLUS,KC.RPRN,KC.N4,  KC.N6, KC.ENT, KC.TRNS,
-        KC.QUES,fn.lyrs,KC.QUOT,KC.N8,  KC.N9, KC.NO,  KC.TRNS
+        KC.QUES,fn.lyrs,KC.QUOT,KC.N7,  KC.N9, KC.NO,  KC.TRNS
     ],
 
     # Layer 3: ROY Layer
@@ -795,7 +795,7 @@ Nana.keymap = [
         KC_FALT,KC.TRNS,KC.TRNS,KC.NO,  KC.N0, KC.NO,  KC_SSPC,
         KC.DOT, KC.NO,  KC.EQL, KC.N1,  KC.N3, KC.ENT, KC.TRNS,
         KC.LABK,KC.PLUS,KC.RPRN,KC.N4,  KC.N6, KC_SENT,KC.TRNS,
-        KC.QUES,KC.NO,  KC.QUOT,KC.N8,  KC.N9, KC.TRNS,KC.TRNS
+        KC.QUES,KC.NO,  KC.QUOT,KC.N7,  KC.N9, KC.TRNS,KC.TRNS
     ],
 
     # Layer 4: LOY Layer

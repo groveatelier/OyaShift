@@ -67,7 +67,7 @@
 | 3 | Ctl+Z | |  |　Ctl+E | BS 2<br/>Top | DEL 2<br/>End | \|| SEL1L | Home | Ins | Page<br/>Up | | BS |
 | 2 | インデント | Ctl+A | Ctl+S |  | Ctl+F |   |\|| DUP | End | Up | Page<br/>Down | DEL | Sft+Enter |
 | 1 | LSft |  | Ctl+X | Ctl+C | Ctl+V |  |\||  | Left | Down | Right | | DEL |
-| 0 | Print<br/>Screen |  | Spc |  | **_fnA_** |  |\||  | **_fnA_** |  |  |  |  |
+| 0 | Print<br/>Screen |  |  | Spc | **_fnA_** |  |\||  | **_fnA_** |  |  |  |  |
 | -1 | ||||| ctrl0 |\|| ctrl0 | |||||
 ||
 
@@ -78,7 +78,7 @@
 | 3 | Boot | F1 | F2 | F3 | F4 | F10 | \|| F11 | F12 | App1 | (prev) | Bri.up |  |
 | 2 |  | Analog Calib. | Sleep |  | w無変換 | w変換 |\|| 全角<br/>半角 | ひらがな | App2 | (next) | Bri.<br/>down | Reload |
 | 1 |  | Ctl+Alt<br/> +Del |  | Ctl+AC | Ctl+AV | Ctrl+<br/> Break |\|| かな  | カタカナ | mute | vol.<br/>down | vol.<br/>up |  |
-| 0 | Pause<br/>Break |  | IME<br/>SW | |  |  |\||  |  | **_fnC_** |  |  | Scroll<br/>Lock |
+| 0 | Pause<br/>Break |  | IME<br/> SW| |  |  |\||  |  | **_fnC_** |  |  | Scroll<br/>Lock |
 | -1 | |||||  |\||  | |||||
 ||
 

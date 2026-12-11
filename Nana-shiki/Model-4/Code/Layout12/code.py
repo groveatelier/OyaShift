@@ -768,8 +768,8 @@ Nana.keymap = [
         KC.ESC, jp.KA,  jp.KO, jp.RA,  jp.KU,  KC.COMM,KC.TRNS,
         KC.TRNS,jp.SI,  jp.KE, jp.HA,  jp.KI,  jp.NN,  KC.TRNS,
         KC_LMBH,jp.HI,  jp.HU, jp.ME,  jp.NE,  KC.TRNS,KC.TRNS,
-        KC.CAPS,KC_FWIN,KC.SPC,KC_ROY, KC.TRNS,KC.FALT,KC.TRNS,
-        KC_FALT,KC.TRNS,KC_LOY,KC.TRNS,KC_RFC, KC.TRNS,KC.TRNS,
+        KC.CAPS,KC_FWIN,KC.SPC,KC_ROY, KC.TRNS,KC.FALT,KC_SFT4,
+        KC_FALT,KC.TRNS,KC_LOY,KC.TRNS,KC_RFC, KC.TRNS,KC_SFT3,
         jp.ZDOT,jp.SU,  jp.HE, jp.SO,  jp.HO,  KC_HNDK,KC.TRNS,
         KC.U,   jp.TE,  jp.SE, jp.TO,  KC.I,   KC.TRNS,KC.TRNS,
         jp.QDOT,jp.TA,  jp.SA, jp.TI,  jp.TU,  KC.TRNS,KC.TRNS

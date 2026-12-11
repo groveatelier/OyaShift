@@ -415,7 +415,7 @@ Nana.row_pins = (
     board.GP2,
     board.GP3,
     board.GP4,
-    board.GP5,
+    board.GP20,
     board.GP6,
     board.GP7,
 )

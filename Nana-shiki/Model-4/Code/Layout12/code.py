@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式四型 (KMK_Firmware) 2026/12/10 [Layout12] quietgrobeatelier
+# 七式四型 (KMK_Firmware) 2026/12/11 [Layout12] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -505,19 +505,20 @@ class JPkeys:
         self.ZDOT.jp = '.'
 
 # 独自キー Main keys
-KC_LOY = KC.LT(4, KC.NO, tap_time=180)
-KC_ROY = KC.LT(3, KC.NO, tap_time=180)
-KC_RFA = KC.MO(5)
-KC_SFA = KC.LT(5, KC.SPC, tap_time=220)
-KC_RFC = KC.MO(6)
 KC_FSFT = KC.LM(0, KC.LSFT)
-KC_HNDK = KC.MO(7)
 KC_FALT = KC.LM(0, KC.LALT)
 KC_FCTL = KC.LM(0, KC.LCTL)
 KC_FWIN = KC.LM(0, KC.LWIN)
-KC_FFC = KC.LM(6, KC_RFC)
-KC_USPC = KC.HT(KC.SPC, KC.LSFT, tap_time=220)
-KC_JSPC = KC.HT(KC.SPC, KC_FSFT, tap_time=220)
+KC_SFT3 = KC.LT(3, KC.SPC, tap_time=220)
+KC_SFT4 = KC.LT(4, KC.SPC, tap_time=220)
+KC_LOY = KC.HT(KC.NO, KC_FSFT, tap_time=220)
+KC_ROY = KC.HT(KC.NO, KC_FSFT, tap_time=180)
+KC_RFA = KC.MO(5)
+KC_LFA = KC.LT(5, KC.SPC, tap_time=220)
+KC_RFC = KC.MO(6)
+KC_HNDK = KC.MO(7)
+KC_LMBS = KC.HT(KC.MB_LMB, KC.LSFT, tap_time=220)
+KC_LMBH = KC.HT(KC.MB_LMB, KC_HNDK, tap_time=220)
 KC_CAPS = KC.RSFT(KC.CAPS) # caps lock Windows/chrome で処理を合わせる為
 KC_CCTL = KC.HT(KC_CAPS, KC.LCTL, tap_time=800)
 KC_NCTL = KC.HT(KC.TG(2), KC.RCTL, tap_time=800)
@@ -754,9 +755,9 @@ Nana.keymap = [
     [
         KC.ESC, KC.W,   KC.R,   KC.Y,   KC.I,   KC.P,   KC.NO,
         KC.TAB, KC.S,   KC.F,   KC.H,   KC.K,   KC.SCLN,KC.NO,
-        KC.LSFT,KC.X,   KC.V,   KC.N,   KC.COMM,KC.SLSH,KC.NO,
-        KC_CCTL,KC.LWIN,KC_SFA, KC_ROY, KC.MB_MMB,KC.RALT,KC_USPC,
-        KC.LALT,KC.NO,  KC_LOY, KC_RFA, KC_RFC, KC_NCTL,KC_USPC,
+        KC_LMBS,KC.X,   KC.V,   KC.N,   KC.COMM,KC.SLSH,KC.NO,
+        KC_CCTL,KC.LWIN,KC_LFA, KC.RSFT,KC.MB_MMB,KC.RALT,KC_SFT4,
+        KC.LALT,KC.NO,  KC.LSFT,KC_RFA, KC_RFC, KC_NCTL,KC_SFT3,
         KC.Z,   KC.C,   KC.B,   KC.M,   KC.DOT, KC.RSFT,KC.MB_LMB,
         KC.A,   KC.D,   KC.G,   KC.J,   KC.L,   KC.ENT, KC.MB_RMB,
         KC.Q,   KC.E,   KC.T,   KC.U,   KC.O,   KC.NO,  fn.stck
@@ -764,35 +765,35 @@ Nana.keymap = [
 
     # Layer 1: 日本語 Base Layer
     [
-        KC.ESC, jp.KA,  jp.KO,  jp.RA,   jp.KU,  KC.COMM,KC.TRNS,
-        KC.TRNS,jp.SI,  jp.KE,  jp.HA,   jp.KI,  jp.NN,  KC.TRNS,
-        KC_HNDK,jp.HI,  jp.HU,  jp.ME,   jp.NE,  KC.TRNS,KC.TRNS,
-        KC.CAPS,KC_FWIN,KC.SPC, KC.TRNS, KC.TRNS,KC.FALT,KC_FSFT,
-        KC_FALT,KC.TRNS,KC.TRNS,KC.TRNS, KC_FFC, KC.TG(2),KC_FSFT,
-        jp.ZDOT,jp.SU,  jp.HE,  jp.SO,   jp.HO,  KC_HNDK,KC.TRNS,
-        KC.U,   jp.TE,  jp.SE,  jp.TO,   KC.I,   KC.TRNS,KC.TRNS,
-        jp.QDOT,jp.TA,  jp.SA,  jp.TI,   jp.TU,  KC.TRNS,KC.TRNS
+        KC.ESC, jp.KA,  jp.KO, jp.RA,  jp.KU,  KC.COMM,KC.TRNS,
+        KC.TRNS,jp.SI,  jp.KE, jp.HA,  jp.KI,  jp.NN,  KC.TRNS,
+        KC_LMBH,jp.HI,  jp.HU, jp.ME,  jp.NE,  KC.TRNS,KC.TRNS,
+        KC.CAPS,KC_FWIN,KC.SPC,KC_ROY, KC.TRNS,KC.FALT,KC.TRNS,
+        KC_FALT,KC.TRNS,KC_LOY,KC.TRNS,KC_RFC, KC.TRNS,KC.TRNS,
+        jp.ZDOT,jp.SU,  jp.HE, jp.SO,  jp.HO,  KC_HNDK,KC.TRNS,
+        KC.U,   jp.TE,  jp.SE, jp.TO,  KC.I,   KC.TRNS,KC.TRNS,
+        jp.QDOT,jp.TA,  jp.SA, jp.TI,  jp.TU,  KC.TRNS,KC.TRNS
     ],
 
     # Layer 2: Num Lock
     [
         KC.TRNS,fn.lyrs,KC.DQUO,KC.COMM,KC.N8, KC.ASTR,KC.TRNS,
         KC.TRNS,KC.RABK,KC.LPRN,KC.MINS,KC.N5, KC.PLUS,KC.TRNS,
-        KC.NO,  KC.COMM,KC.UNDS,KC.EQL, KC.N2, KC.SLSH,KC.TRNS,
-        KC.NO,  KC.TRNS,KC.SPC, KC.TRNS,KC.NO, KC.DOT, KC.TRNS,
-        KC_FALT,KC.TRNS,KC.TRNS,KC.TRNS,KC.N0, KC.TRNS,KC.TRNS,
+        KC.NO,  KC.COMM,KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
+        KC.NO,  KC.TRNS,KC.SPC, KC.NO,  KC.NO, KC.EQL, KC.SPC,
+        KC_FALT,KC.TRNS,KC.NO,  KC.TRNS,KC.DOT,KC.TRNS,KC.SPC,
         KC.DOT, KC.NO,  KC.EQL, KC.N1,  KC.N3, KC.NO,  KC.TRNS,
         KC.LABK,KC.PLUS,KC.RPRN,KC.N4,  KC.N6, KC.ENT, KC.TRNS,
         KC.QUES,fn.lyrs,KC.QUOT,KC.N7,  KC.N9, KC.NO,  KC.TRNS
     ],
 
-    # Layer 3: ROY Layer
+    # Layer 3: Shift3 Layer
     [
         KC.ESC, KC.NO,  KC.DQUO,KC.COMM,KC.N8, KC.ASTR,KC.TRNS,
         KC_STAB,KC.RABK,KC.LPRN,KC.MINS,KC.N5, KC.PLUS,KC.TRNS,
-        KC.NO,  KC.COMM,KC.UNDS,KC.EQL, KC.N2, KC.SLSH,KC.TRNS,
-        KC.NO,  fn.ost, KC_SSPC,KC.TRNS,KC.NO, KC.DOT, KC_SSPC,
-        KC_FALT,KC.TRNS,KC.TRNS,KC.NO,  KC.N0, KC.NO,  KC_SSPC,
+        KC.NO,  KC.COMM,KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
+        KC.NO,  fn.ost, KC_SSPC,KC.NO,  KC.NO, KC.EQL, KC_SSPC,
+        KC_FALT,KC.TRNS,KC.NO,  KC.NO,  KC.DOT,KC.NO,  KC.TRNS,
         KC.DOT, KC.NO,  KC.EQL, KC.N1,  KC.N3, KC.ENT, KC.TRNS,
         KC.LABK,KC.PLUS,KC.RPRN,KC.N4,  KC.N6, KC_SENT,KC.TRNS,
         KC.QUES,KC.NO,  KC.QUOT,KC.N7,  KC.N9, KC.TRNS,KC.TRNS
@@ -803,8 +804,8 @@ Nana.keymap = [
         KC_CTLZ,KC.AT,  KC.DLR, KC.CIRC,KC.ASTR,KC.RPRN,KC.TRNS,
         KC_STAB,KC.F6,  KC.F8,  KC.LBRC,KC.COLN,KC.COLN,KC.TRNS,
         KC.NO,  KC.GRV, KC.UNDS,KC.LCBR,KC.NO,  KC.RO,  KC.TRNS,
-        KC.NO,  fn.ost, KC.NO,  KC.TRNS,KC.TRNS,KC_FALT,KC_SSPC,
-        KC_FALT,KC.NO,  KC.TRNS,KC.NO,  KC.TRNS,KC.NO,  KC_SSPC,
+        KC.NO,  fn.ost, KC_SSPC,KC.NO,  KC.TRNS,KC_FALT,KC.TRNS,
+        KC_FALT,KC.NO,  KC.NO,  KC.NO,  KC.TRNS,KC.NO,  KC_SSPC,
         KC.TILD,KC.NO,  KC.EQL, KC.RCBR,KC.PIPE,KC.ENT, KC.TRNS,
         KC.F5,  KC.F7,  KC.F9,  KC.RBRC,KC.JYEN,KC_SENT,KC.TRNS,
         KC.EXLM,KC.HASH,KC.PERC,KC.AMPR,KC.LPRN,KC.NO,  KC.TRNS
@@ -815,8 +816,8 @@ Nana.keymap = [
         KC_CTLZ, KC.NO,  fn.delf,fn.sel1,KC.INS, KC.NO,  KC.TRNS,
         fn.indt, KC_CTLS,KC_CTLF,fn.dup, KC.UP,  KC.DEL, KC.TRNS,
         KC.TRNS, KC_CTLX,KC_CTLV,KC.NO,  KC.DOWN,KC.NO,  KC.TRNS,
-        KC.PSCR, KC.SPC, KC.NO,  KC.NO,  KC.NO,  KC.NO,  KC_FCTL,
-        KC.TRNS, KC.NO,  KC.TRNS,KC.TRNS,KC.NO,  KC.NO,  KC_FCTL,
+        KC.PSCR, KC.SPC, KC.TRNS,KC.NO,  KC.NO,  KC.NO,  KC_FCTL,
+        KC.TRNS, KC.NO,  KC.NO,  KC.TRNS,KC.NO,  KC.NO,  KC_FCTL,
         KC.NO,   KC_CTLC,KC.NO,  KC.LEFT,KC.RGHT,KC.DEL, KC.TRNS,
         KC_CTLA, KC.NO,  KC.NO,  KC.END, KC.PGDN,KC_SENT,KC.TRNS,
         KC.NO,   KC_CTLE,fn.delb,KC.HOME,KC.PGUP,KC.BKSP,KC.TRNS

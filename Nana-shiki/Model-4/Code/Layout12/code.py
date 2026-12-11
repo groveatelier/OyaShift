@@ -585,6 +585,8 @@ def _indent_on(*args, **kwargs):
     queue_keys([KC.HOME, KC.TAB])
 def _analog_calib(*args, **kwargs):
     ast.analog_calibration()
+def _kanamode(*args, **kwargs):
+    Nana.kana_mode_sw(True)
 
 # Function handlers
 Func_handlers = {
@@ -606,6 +608,7 @@ Func_handlers = {
     'dup': _dup_on,
     'indt': _indent_on,
     'acal': _analog_calib,
+    'kaon': _kanamode,
 }
 
 # Fucntion Keys
@@ -804,7 +807,7 @@ Nana.keymap = [
         KC_CTLZ,KC.AT,  KC.DLR, KC.CIRC,KC.ASTR,KC.RPRN,KC.TRNS,
         KC_STAB,KC.F6,  KC.F8,  KC.LBRC,KC.COLN,KC.COLN,KC.TRNS,
         KC.NO,  KC.GRV, KC.UNDS,KC.LCBR,KC.NO,  KC.RO,  KC.TRNS,
-        KC.NO,  fn.ost, KC_SSPC,KC.NO,  KC.TRNS,KC_FALT,KC.TRNS,
+        KC.NO,  fn.ost, KC_SSPC,fn.kaon,KC.TRNS,KC_FALT,KC.TRNS,
         KC_FALT,KC.NO,  KC.NO,  KC.NO,  KC.TRNS,KC.NO,  KC_SSPC,
         KC.TILD,KC.NO,  KC.EQL, KC.RCBR,KC.PIPE,KC.ENT, KC.TRNS,
         KC.F5,  KC.F7,  KC.F9,  KC.RBRC,KC.JYEN,KC_SENT,KC.TRNS,

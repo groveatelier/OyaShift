@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式四型 (KMK_Firmware) 2026/12/11 [Layout12] quietgrobeatelier
+# 七式四型 (KMK_Firmware) 2026/12/12 [Layout12] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -103,6 +103,7 @@ class NanaKeyboard(KMKKeyboard):
                 self.ime_mode = 128 if self.ime_mode != 0 else 1
             elif int_coord == 24: # ROY
                 self.ime_mode = 256 if self.ime_mode == 1 else 2
+                self.key_time = -1 # カタカナ回避の時間作り
             elif int_coord == None:
                 pass
             else:
@@ -147,7 +148,7 @@ class NanaKeyboard(KMKKeyboard):
             self.kana_mode_sw(onoff)
             self.ime_mode = 0
         if self.ime_mode != 0 and self.kanaon:
-            if self.ime_mode == 256:
+            if self.ime_mode == 256 and spend_time > 0.18:
                 set_ime_mode(True)
             elif self.ime_mode == 128:
                 set_ime_mode(False)
@@ -210,6 +211,10 @@ class NanaKeyboard(KMKKeyboard):
         # フルコピペモート解除
         if spend_time > 10:
             self.copied = False
+
+        # かなEnable表示
+        if not self.kanaon:
+            self.blue_led.value = True if self.cycle_count & 0x200 else False
 
     def release_stack(self):
         print('- reset TapHold/combos -')
@@ -282,6 +287,7 @@ class NanaKeyboard(KMKKeyboard):
 
     def toggle_kana_enable(self):
         self.kanaon = not self.kanaon
+        self.prev_layer = 8 # LED表示変更
         if self.kanaon is False:
             self.kana_mode_sw(False)
 
@@ -517,8 +523,8 @@ KC_RFA = KC.MO(5)
 KC_LFA = KC.LT(5, KC.SPC, tap_time=220)
 KC_RFC = KC.MO(6)
 KC_HNDK = KC.MO(7)
-KC_LMBS = KC.HT(KC.MB_LMB, KC.LSFT, tap_time=220)
-KC_LMBH = KC.HT(KC.MB_LMB, KC_HNDK, tap_time=220)
+KC_LBAL = KC.HT(KC.MB_LMB, KC.LALT, tap_time=220)
+KC_LBA0 = KC.HT(KC.MB_LMB, KC_FALT, tap_time=220)
 KC_CAPS = KC.RSFT(KC.CAPS) # caps lock Windows/chrome で処理を合わせる為
 KC_CCTL = KC.HT(KC_CAPS, KC.LCTL, tap_time=800)
 KC_NCTL = KC.HT(KC.TG(2), KC.RCTL, tap_time=800)
@@ -585,8 +591,6 @@ def _indent_on(*args, **kwargs):
     queue_keys([KC.HOME, KC.TAB])
 def _analog_calib(*args, **kwargs):
     ast.analog_calibration()
-def _kanamode(*args, **kwargs):
-    Nana.kana_mode_sw(True)
 
 # Function handlers
 Func_handlers = {
@@ -608,7 +612,6 @@ Func_handlers = {
     'dup': _dup_on,
     'indt': _indent_on,
     'acal': _analog_calib,
-    'kaon': _kanamode,
 }
 
 # Fucntion Keys
@@ -758,9 +761,9 @@ Nana.keymap = [
     [
         KC.ESC, KC.W,   KC.R,   KC.Y,   KC.I,   KC.P,   KC.NO,
         KC.TAB, KC.S,   KC.F,   KC.H,   KC.K,   KC.SCLN,KC.NO,
-        KC_LMBS,KC.X,   KC.V,   KC.N,   KC.COMM,KC.SLSH,KC.NO,
+        KC.LSFT,KC.X,   KC.V,   KC.N,   KC.COMM,KC.SLSH,KC.NO,
         KC_CCTL,KC.LWIN,KC_LFA, KC.RSFT,KC.MB_MMB,KC.RALT,KC_SFT4,
-        KC.LALT,KC.NO,  KC.LSFT,KC_RFA, KC_RFC, KC_NCTL,KC_SFT3,
+        KC_LBAL,KC.NO,  KC.LSFT,KC_RFA, KC_RFC, KC_NCTL,KC_SFT3,
         KC.Z,   KC.C,   KC.B,   KC.M,   KC.DOT, KC.RSFT,KC.MB_LMB,
         KC.A,   KC.D,   KC.G,   KC.J,   KC.L,   KC.ENT, KC.MB_RMB,
         KC.Q,   KC.E,   KC.T,   KC.U,   KC.O,   KC.NO,  fn.stck
@@ -770,9 +773,9 @@ Nana.keymap = [
     [
         KC.ESC, jp.KA,  jp.KO, jp.RA,  jp.KU,  KC.COMM,KC.TRNS,
         KC.TRNS,jp.SI,  jp.KE, jp.HA,  jp.KI,  jp.NN,  KC.TRNS,
-        KC_LMBH,jp.HI,  jp.HU, jp.ME,  jp.NE,  KC.TRNS,KC.TRNS,
+        KC_HNDK,jp.HI,  jp.HU, jp.ME,  jp.NE,  KC.TRNS,KC.TRNS,
         KC.CAPS,KC_FWIN,KC.SPC,KC_ROY, KC.TRNS,KC.FALT,KC_SFT4,
-        KC_FALT,KC.TRNS,KC_LOY,KC.TRNS,KC_RFC, KC.TRNS,KC_SFT3,
+        KC_LBA0,KC.TRNS,KC_LOY,KC.TRNS,KC_RFC, KC.TRNS,KC_SFT3,
         jp.ZDOT,jp.SU,  jp.HE, jp.SO,  jp.HO,  KC_HNDK,KC.TRNS,
         KC.U,   jp.TE,  jp.SE, jp.TO,  KC.I,   KC.TRNS,KC.TRNS,
         jp.QDOT,jp.TA,  jp.SA, jp.TI,  jp.TU,  KC.TRNS,KC.TRNS
@@ -807,7 +810,7 @@ Nana.keymap = [
         KC_CTLZ,KC.AT,  KC.DLR, KC.CIRC,KC.ASTR,KC.RPRN,KC.TRNS,
         KC_STAB,KC.F6,  KC.F8,  KC.LBRC,KC.COLN,KC.COLN,KC.TRNS,
         KC.NO,  KC.GRV, KC.UNDS,KC.LCBR,KC.NO,  KC.RO,  KC.TRNS,
-        KC.NO,  fn.ost, KC_SSPC,fn.kaon,KC.TRNS,KC_FALT,KC.TRNS,
+        KC.NO,  fn.ost, KC_SSPC,KC.NO,  KC.TRNS,KC_FALT,KC.TRNS,
         KC_FALT,KC.NO,  KC.NO,  KC.NO,  KC.TRNS,KC.NO,  KC_SSPC,
         KC.TILD,KC.NO,  KC.EQL, KC.RCBR,KC.PIPE,KC.ENT, KC.TRNS,
         KC.F5,  KC.F7,  KC.F9,  KC.RBRC,KC.JYEN,KC_SENT,KC.TRNS,

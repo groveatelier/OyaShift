@@ -77,7 +77,7 @@ class NanaKeyboard(KMKKeyboard):
         self.kana_on = None
         self.kana_off = None
         # --- GPIO OS切り替えピンの設定 (内部プルアップ) ---
-        self.os_switch = digitalio.DigitalInOut(board.GP15)
+        self.os_switch = digitalio.DigitalInOut(board.GP16)
         self.os_switch.direction = digitalio.Direction.INPUT
         self.os_switch.pull = digitalio.Pull.UP
         self.pre_os = self.os_switch.value
@@ -417,11 +417,11 @@ import kmk.extensions.keymap_extras.keymap_jp
 # 行（Rows）ピンの指定: Pin0 〜 Pin7
 Nana.row_pins = (
     board.GP0,
-    board.GP17,
+    board.GP1,
     board.GP2,
     board.GP3,
     board.GP4,
-    board.GP20,
+    board.GP5,
     board.GP6,
     board.GP7,
 )
@@ -471,7 +471,7 @@ is_dragging = False
 encoder = Wheel()
 
 # --- Boost switch GPIO ピンの設定 (内部プルアップ) ---
-boost_sw = digitalio.DigitalInOut(board.GP16)
+boost_sw = digitalio.DigitalInOut(board.GP15)
 boost_sw.direction = digitalio.Direction.INPUT
 boost_sw.pull = digitalio.Pull.UP
 

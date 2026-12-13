@@ -3,9 +3,9 @@ import digitalio
 import storage
 import time
 
-# Boost SW は GP16に接続
+# Boost SW は GP15に接続
 # LOW (GND接続) ＝ Boost / HIGH (オープン) ＝ Normal
-boost_sw = digitalio.DigitalInOut(board.GP16)
+boost_sw = digitalio.DigitalInOut(board.GP15)
 boost_sw.direction = digitalio.Direction.INPUT
 boost_sw.pull = digitalio.Pull.UP
 

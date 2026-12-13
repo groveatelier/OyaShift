@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式四型 (KMK_Firmware) 2026/12/12 [Layout12] quietgrobeatelier
+# 七式四型 (KMK_Firmware) 2026/12/13 [Layout12] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -510,38 +510,6 @@ class JPkeys:
         self.QDOT.jp = '.'
         self.ZDOT.jp = '.'
 
-# 独自キー Main keys
-KC_FSFT = KC.LM(0, KC.LSFT)
-KC_FALT = KC.LM(0, KC.LALT)
-KC_FCTL = KC.LM(0, KC.LCTL)
-KC_FWIN = KC.LM(0, KC.LWIN)
-KC_SFT3 = KC.LT(3, KC.SPC, tap_time=220)
-KC_SFT4 = KC.LT(4, KC.SPC, tap_time=220)
-KC_LOY = KC.HT(KC.NO, KC_FSFT, tap_time=220)
-KC_ROY = KC.HT(KC.NO, KC_FSFT, tap_time=180)
-KC_RFA = KC.MO(5)
-KC_LFA = KC.LT(5, KC.SPC, tap_time=220)
-KC_RFC = KC.MO(6)
-KC_HNDK = KC.MO(7)
-KC_LBAL = KC.HT(KC.MB_LMB, KC.LALT, tap_time=220)
-KC_LBA0 = KC.HT(KC.MB_LMB, KC_FALT, tap_time=220)
-KC_CAPS = KC.RSFT(KC.CAPS) # caps lock Windows/chrome で処理を合わせる為
-KC_CCTL = KC.HT(KC_CAPS, KC.LCTL, tap_time=800)
-KC_NCTL = KC.HT(KC.TG(2), KC.RCTL, tap_time=800)
-KC_SSPC = KC.LSFT(KC.SPC) # Shift付き
-KC_SENT = KC.LSFT(KC.ENT)
-KC_STAB = KC.LSFT(KC.TAB)
-KC_CADL = KC.LCTL(KC.LALT(KC.DEL)) # Ctrl+Alt+Del
-KC_CBRK = KC.LCTL(KC.PAUS) # Ctrl+Break
-KC_CTLS = KC.LCTL(KC.S)
-KC_CTLZ = KC.LCTL(KC.Z)
-KC_CTLX = KC.LCTL(KC.X) # 一行削除
-KC_CTLC = KC.LCTL(KC.C)
-KC_CTLV = KC.LCTL(KC.V)
-KC_CTLF = KC.LCTL(KC.F)
-KC_CTLA = KC.LCTL(KC.A)
-KC_CTLE = KC.LCTL(KC.E)
-
 def queue_keys(key_list):
     for key in key_list:
         Nana.keyQueue.append(key)
@@ -550,11 +518,6 @@ def _app1_on(*args, **kwargs):
     cc.send(0x0194)  # 0x0194: AL Local Machine Browser (マイコンピュータ / APP1)
 def _app2_on(*args, **kwargs):
     cc.send(0x0192)  # 0x0192: AL Calculator (電卓 / APP2)
-def _sleep_on(*args, **kwargs):
-    if Nana.os:
-        Nana.keyQueue = [KC.LWIN(KC.L)] # chrome OSの場合
-    else:
-        cc.send(0x0224)  # 0x0224: AC Sleep
 def _mcu_rst_on(*args, **kwargs):
     microcontroller.reset() # マイコンリセット関数
 def _os_tgl_on(*args, **kwargs):
@@ -591,12 +554,15 @@ def _indent_on(*args, **kwargs):
     queue_keys([KC.HOME, KC.TAB])
 def _analog_calib(*args, **kwargs):
     ast.analog_calibration()
+def _bra_back(*args, **kwargs):
+    cc.send(0x0224)  # 0x0224: Browser Back
+def _bra_foward(*args, **kwargs):
+    cc.send(0x0225)  # 0x0225: Browser Foward
 
 # Function handlers
 Func_handlers = {
     'app1': _app1_on,
     'app2': _app2_on,
-    'slep': _sleep_on,
     'ripl': _mcu_rst_on,
     'ost': _os_tgl_on,
     'imsw': _ime_enadis_on,
@@ -612,6 +578,8 @@ Func_handlers = {
     'dup': _dup_on,
     'indt': _indent_on,
     'acal': _analog_calib,
+    'maep': _bra_back,
+    'atop': _bra_foward,
 }
 
 # Fucntion Keys
@@ -628,6 +596,46 @@ class FnKeys:
 
 jp = JPkeys()
 fn = FnKeys()
+
+# 独自キー Main keys
+KC_CAPS = KC.RSFT(KC.CAPS) # caps lock Windows/chrome で処理を合わせる為
+KC_SSPC = KC.LSFT(KC.SPC) # Shift付き
+KC_SENT = KC.LSFT(KC.ENT)
+KC_STAB = KC.LSFT(KC.TAB)
+KC_CADL = KC.LCTL(KC.LALT(KC.DEL)) # Ctrl+Alt+Del
+KC_CBRK = KC.LCTL(KC.PAUS) # Ctrl+Break
+KC_CTLS = KC.LCTL(KC.S)
+KC_CTLZ = KC.LCTL(KC.Z)
+KC_CTLX = KC.LCTL(KC.X) # 一行削除
+KC_CTLC = KC.LCTL(KC.C)
+KC_CTLV = KC.LCTL(KC.V)
+KC_CTLF = KC.LCTL(KC.F)
+KC_CTLA = KC.LCTL(KC.A)
+KC_CTLE = KC.LCTL(KC.E)
+KC_CTLD = KC.LCTL(KC.D)
+KC_CTLG = KC.LCTL(KC.G)
+
+KC_FSFT = KC.LM(0, KC.LSFT)
+KC_FALT = KC.LM(0, KC.LALT)
+KC_FCTL = KC.LM(0, KC.LCTL)
+KC_FWIN = KC.LM(0, KC.LWIN)
+KC_RFA = KC.MO(5)
+KC_LFA = KC.LT(5, KC.SPC, tap_time=220)
+KC_RFC = KC.MO(6)
+KC_SFT3 = KC.LT(3, KC.SPC, tap_time=220)
+KC_SFT4 = KC.LT(4, KC.SPC, tap_time=220)
+KC_SSPH = KC.HT(KC_SSPC, KC.MO(7), tap_time=220)
+
+KC_ROY = KC.HT(KC.NO, KC_FSFT, tap_time=180)
+KC_LOY = KC.HT(KC.NO, KC_FSFT, tap_time=220)
+
+KC_ICTL = KC.HT(fn.indt, KC_FCTL, tap_time=220)
+KC_LBAL = KC.HT(KC.MB_LMB, KC.LALT, tap_time=220)
+KC_LBA0 = KC.HT(KC.MB_LMB, KC_FALT, tap_time=220)
+KC_MBAL = KC.HT(KC.MB_MMB, KC.RALT, tap_time=220)
+KC_MBA0 = KC.HT(KC.MB_MMB, KC_FALT, tap_time=220)
+KC_PSAL = KC.HT(KC.PSCR, KC_FALT, tap_time=220)
+
 Nana.kana_on = [KC.LANG1, KC.HENK]
 Nana.kana_off = [KC.LANG2, KC.MHEN]
 
@@ -761,33 +769,33 @@ Nana.keymap = [
     [
         KC.ESC, KC.W,   KC.R,   KC.Y,   KC.I,   KC.P,   KC.NO,
         KC.TAB, KC.S,   KC.F,   KC.H,   KC.K,   KC.SCLN,KC.NO,
-        KC.LSFT,KC.X,   KC.V,   KC.N,   KC.COMM,KC.SLSH,KC.NO,
-        KC_CCTL,KC.LWIN,KC_LFA, KC.RSFT,KC.MB_MMB,KC.RALT,KC_SFT4,
-        KC_LBAL,KC.NO,  KC.LSFT,KC_RFA, KC_RFC, KC_NCTL,KC_SFT3,
-        KC.Z,   KC.C,   KC.B,   KC.M,   KC.DOT, KC.RSFT,KC.MB_LMB,
+        KC.NO,  KC.X,   KC.V,   KC.N,   KC.COMM,KC.SLSH,KC.NO,
+        KC.NO,  KC.LWIN,KC_LFA, KC.RSFT,fn.atop,KC_MBAL,KC_SFT4,
+        KC_LBAL,fn.maep,KC.LSFT,KC_RFA, KC_RFC, KC.NO,  KC_SFT3,
+        KC.Z,   KC.C,   KC.B,   KC.M,   KC.DOT, KC.NO,  KC.MB_LMB,
         KC.A,   KC.D,   KC.G,   KC.J,   KC.L,   KC.ENT, KC.MB_RMB,
         KC.Q,   KC.E,   KC.T,   KC.U,   KC.O,   KC.NO,  fn.stck
     ],
 
     # Layer 1: 日本語 Base Layer
     [
-        KC.ESC, jp.KA,  jp.KO, jp.RA,  jp.KU,  KC.COMM,KC.TRNS,
-        KC.TRNS,jp.SI,  jp.KE, jp.HA,  jp.KI,  jp.NN,  KC.TRNS,
-        KC_HNDK,jp.HI,  jp.HU, jp.ME,  jp.NE,  KC.TRNS,KC.TRNS,
-        KC.CAPS,KC_FWIN,KC.SPC,KC_ROY, KC.TRNS,KC.FALT,KC_SFT4,
-        KC_LBA0,KC.TRNS,KC_LOY,KC.TRNS,KC_RFC, KC.TRNS,KC_SFT3,
-        jp.ZDOT,jp.SU,  jp.HE, jp.SO,  jp.HO,  KC_HNDK,KC.TRNS,
-        KC.U,   jp.TE,  jp.SE, jp.TO,  KC.I,   KC.TRNS,KC.TRNS,
-        jp.QDOT,jp.TA,  jp.SA, jp.TI,  jp.TU,  KC.TRNS,KC.TRNS
+        KC.ESC, jp.KA,  jp.KO, jp.RA,  jp.KU,  KC.COMM,KC.NO,
+        KC.TAB, jp.SI,  jp.KE, jp.HA,  jp.KI,  jp.NN,  KC.NO,
+        KC.NO,  jp.HI,  jp.HU, jp.ME,  jp.NE,  KC.TRNS,KC.NO,
+        KC.NO,  KC_FWIN,KC.SPC,KC_ROY, fn.atop,KC_MBA0,KC_SFT4,
+        KC_LBA0,fn.maep,  KC_LOY,KC_RFA, KC_RFC, KC.NO,  KC_SFT3,
+        jp.ZDOT,jp.SU,  jp.HE, jp.SO,  jp.HO,  KC.NO,  KC.TRNS,
+        KC.U,   jp.TE,  jp.SE, jp.TO,  KC.I,   KC.ENT, KC.TRNS,
+        jp.QDOT,jp.TA,  jp.SA, jp.TI,  jp.TU,  KC.NO,  KC.TRNS
     ],
 
     # Layer 2: Num Lock
     [
-        KC.TRNS,fn.lyrs,KC.DQUO,KC.COMM,KC.N8, KC.ASTR,KC.TRNS,
-        KC.TRNS,KC.RABK,KC.LPRN,KC.MINS,KC.N5, KC.PLUS,KC.TRNS,
-        KC.NO,  KC.COMM,KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
-        KC.NO,  KC.TRNS,KC.SPC, KC.NO,  KC.NO, KC.EQL, KC.SPC,
-        KC_FALT,KC.TRNS,KC.NO,  KC.TRNS,KC.DOT,KC.TRNS,KC.SPC,
+        KC.ESC, fn.lyrs,KC.DQUO,KC.ASTR,KC.N8, KC.NO,  KC.NO,
+        KC.TAB, KC.RABK,KC.LPRN,KC.MINS,KC.N5, KC.PLUS,KC.NO,
+        KC.NO,  KC.COMM,KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.NO,
+        KC.NO,  KC.LWIN,KC.SPC, KC.NO,  KC.NO, KC.EQL, KC.SPC,
+        KC_FALT,KC.NO,  KC.NO,  KC_RFA, KC.DOT,KC.NO,  KC.SPC,
         KC.DOT, KC.NO,  KC.EQL, KC.N1,  KC.N3, KC.NO,  KC.TRNS,
         KC.LABK,KC.PLUS,KC.RPRN,KC.N4,  KC.N6, KC.ENT, KC.TRNS,
         KC.QUES,fn.lyrs,KC.QUOT,KC.N7,  KC.N9, KC.NO,  KC.TRNS
@@ -795,23 +803,23 @@ Nana.keymap = [
 
     # Layer 3: Shift3 Layer
     [
-        KC.ESC, KC.NO,  KC.DQUO,KC.COMM,KC.N8, KC.ASTR,KC.TRNS,
-        KC_STAB,KC.RABK,KC.LPRN,KC.MINS,KC.N5, KC.PLUS,KC.TRNS,
-        KC.NO,  KC.COMM,KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
-        KC.NO,  fn.ost, KC_SSPC,KC.NO,  KC.NO, KC.EQL, KC_SSPC,
-        KC_FALT,KC.TRNS,KC.NO,  KC.NO,  KC.DOT,KC.NO,  KC.TRNS,
-        KC.DOT, KC.NO,  KC.EQL, KC.N1,  KC.N3, KC.ENT, KC.TRNS,
+        KC.ESC, KC.NO,  KC.DQUO,KC.ASTR,KC.N8, KC.NO,  KC.NO,
+        KC_STAB,KC.RABK,KC.LPRN,KC.MINS,KC.N5, KC.PLUS,KC.NO,
+        KC.NO,  KC.COMM,KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.NO,
+        KC.NO,  fn.ost, KC_SSPC,KC.NO,  KC.NO, KC.EQL, KC_SSPH,
+        KC_FALT,KC.NO,  KC.NO,  KC.NO,  KC.DOT,KC.NO,  KC.TRNS,
+        KC.DOT, KC.NO,  KC.EQL, KC.N1,  KC.N3, KC.NO,  KC.TRNS,
         KC.LABK,KC.PLUS,KC.RPRN,KC.N4,  KC.N6, KC_SENT,KC.TRNS,
-        KC.QUES,KC.NO,  KC.QUOT,KC.N7,  KC.N9, KC.TRNS,KC.TRNS
+        KC.QUES,KC.NO,  KC.QUOT,KC.N7,  KC.N9, KC.NO,  KC.TRNS
     ],
 
-    # Layer 4: LOY Layer
+    # Layer 4: Shift4 Layer
     [
-        KC_CTLZ,KC.AT,  KC.DLR, KC.CIRC,KC.ASTR,KC.RPRN,KC.TRNS,
-        KC_STAB,KC.F6,  KC.F8,  KC.LBRC,KC.COLN,KC.COLN,KC.TRNS,
-        KC.NO,  KC.GRV, KC.UNDS,KC.LCBR,KC.NO,  KC.RO,  KC.TRNS,
-        KC.NO,  fn.ost, KC_SSPC,KC.NO,  KC.TRNS,KC_FALT,KC.TRNS,
-        KC_FALT,KC.NO,  KC.NO,  KC.NO,  KC.TRNS,KC.NO,  KC_SSPC,
+        KC_CTLZ,KC.AT,  KC.DLR, KC.ASTR,KC.CIRC,KC.RPRN,KC.NO,
+        KC_STAB,KC.F6,  KC.F8,  KC.LBRC,KC.COLN,KC.COLN,KC.NO,
+        KC.NO,  KC.GRV, KC.UNDS,KC.LCBR,KC.NO,  KC.RO,  KC.NO,
+        KC.NO,  fn.ost, KC_SSPC,KC.NO,  KC.NO,  KC_FALT,KC.TRNS,
+        KC_FALT,KC.NO,  KC.NO,  KC.NO,  KC.NO,  KC.NO,  KC_SSPH,
         KC.TILD,KC.NO,  KC.EQL, KC.RCBR,KC.PIPE,KC.ENT, KC.TRNS,
         KC.F5,  KC.F7,  KC.F9,  KC.RBRC,KC.JYEN,KC_SENT,KC.TRNS,
         KC.EXLM,KC.HASH,KC.PERC,KC.AMPR,KC.LPRN,KC.NO,  KC.TRNS
@@ -819,33 +827,33 @@ Nana.keymap = [
 
     # Layer 5: RfA Layer
     [
-        KC_CTLZ, KC.NO,  fn.delf,fn.sel1,KC.INS, KC.NO,  KC.TRNS,
-        fn.indt, KC_CTLS,KC_CTLF,fn.dup, KC.UP,  KC.DEL, KC.TRNS,
-        KC.TRNS, KC_CTLX,KC_CTLV,KC.NO,  KC.DOWN,KC.NO,  KC.TRNS,
-        KC.PSCR, KC.SPC, KC.TRNS,KC.NO,  KC.NO,  KC.NO,  KC_FCTL,
-        KC.TRNS, KC.NO,  KC.NO,  KC.TRNS,KC.NO,  KC.NO,  KC_FCTL,
-        KC.NO,   KC_CTLC,KC.NO,  KC.LEFT,KC.RGHT,KC.DEL, KC.TRNS,
-        KC_CTLA, KC.NO,  KC.NO,  KC.END, KC.PGDN,KC_SENT,KC.TRNS,
-        KC.NO,   KC_CTLE,fn.delb,KC.HOME,KC.PGUP,KC.BKSP,KC.TRNS
+        KC_CTLZ,KC.NO,  fn.delf,fn.sel1,KC.INS, KC.NO,  KC.NO,
+        KC_ICTL,KC_CTLS,KC_CTLF,fn.dup, KC.UP,  KC.NO,  KC.NO,
+        KC.LSFT,KC_CTLX,KC_CTLV,KC.NO,  KC.DOWN,KC.NO,  KC.MO,
+        KC.NO,  KC_CAPS,KC.TRNS,KC.RSFT,KC.NO,  KC.RALT,KC_FCTL,
+        KC_PSAL,KC.NO,  KC.LSFT,KC.TRNS,KC.TG(2),KC.NO, KC_FCTL,
+        KC.NO,  KC_CTLC,KC.NO,  KC.LEFT,KC.RGHT,KC.NO,  KC.TRNS,
+        KC_CTLA,KC_CTLD,KC_CTLG,KC.END, KC.PGDN,KC.DEL, KC.TRNS,
+        KC.NO,  KC_CTLE,fn.delb,KC.HOME,KC.PGUP,KC.BKSP,KC.TRNS
     ],
 
     # Layer 6: RfC Layer
     [
-        fn.ripl,KC.F2,  KC.F4,  KC.F11, fn.app1,KC.BRIU, KC.NO,
-        KC.NO,  fn.slep,fn.mhen,KC.LANG5,fn.app2,KC.BRID,KC.NO,
-        KC.NO,  KC.NO,  fn.ctav,KC.KANA,KC.MUTE,KC.VOLU, KC.NO,
-        KC.PAUS,fn.imsw,KC.NO,  KC.NO,  KC.NO,  KC.NO,   KC.NO,
-        KC.NO,  KC.NO,  KC.NO,  KC.NO,  KC.TRNS,KC.SLCK, KC.NO,
-        KC_CADL,fn.ctac,KC_CBRK,KC.LANG4,KC.VOLD,KC.NO,  KC.NO,
-        fn.acal,KC.NO,  fn.henk,KC.LANG3,KC.NO,KC.RELOAD,KC.NO,
-        KC.F1,  KC.F3,  KC.F10, KC.F12,  KC.NO, KC.NO,   KC.NO 
+        fn.ripl,KC.F2,  KC.F4,  KC.F11, fn.app1,KC.NO,  KC.NO,
+        KC.NO,  KC.NO,  fn.mhen,KC.LANG5,fn.app2,KC.NO, KC.NO,
+        KC.NO,  KC.NO,  fn.ctav,KC.KANA,KC.MUTE,KC.NO,  KC.NO,
+        KC.NO,  fn.imsw,KC.NO,  KC.NO,  KC.NO,  KC.SLCR,KC.NO,
+        KC.PAUS,KC.NO,  KC.NO,  KC.NO,  KC.TRNS,KC.NO,  KC.NO,
+        KC_CADL,fn.ctac,KC_CBRK,KC.LANG4,KC.NO, KC.NO,  KC.NO,
+        fn.acal,KC.NO,  fn.henk,KC.LANG3,KC.BRID,KC.NO, KC.NO,
+        KC.F1, KC.F3, KC.F10, KC.F12, KC.BRIU,KC.RELOAD,KC.NO 
     ],
 
     # Layer 7: 半濁音 Layer
     [
-        KC.NO,  jp.GA, jp.GO,  jp.PA, jp.GU, jp.PI,  KC.TRNS,
-        KC.NO,  jp.ZI, jp.GE,  jp.PA, jp.GI, jp.NN,  KC.TRNS,
-        KC.TRNS,jp.PI, jp.PU,  jp.PU, jp.PE, KC.TRNS,KC.TRNS,
+        KC.NO,  jp.GA, jp.GO,  jp.PA, jp.GU, jp.PI,  KC.NO,
+        KC.NO,  jp.ZI, jp.GE,  jp.PA, jp.GI, jp.NN,  KC.NO,
+        KC.TRNS,jp.PI, jp.PU,  jp.PU, jp.PE, KC.TRNS,KC.NO,
         KC.NO,  KC.NO, KC_SSPC,KC.TRNS,KC.NO,KC.NO,  KC.TRNS,
         KC.NO,  KC.NO, KC.TRNS,KC.NO, KC.NO, KC.NO,  KC.TRNS,
         KC.TRNS,jp.ZI, jp.PE,  jp.ZO, jp.PO, KC.NO,  KC.TRNS,

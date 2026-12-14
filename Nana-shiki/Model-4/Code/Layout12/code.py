@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式四型 (KMK_Firmware) 2026/12/13 [Layout12] quietgrobeatelier
+# 七式四型 (KMK_Firmware) 2026/12/14 [Layout12] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -806,8 +806,8 @@ Nana.keymap = [
         KC.ESC, KC.NO,  KC.DQUO,KC.ASTR,KC.N8, KC.NO,  KC.NO,
         KC_STAB,KC.RABK,KC.LPRN,KC.MINS,KC.N5, KC.PLUS,KC.NO,
         KC.NO,  KC.COMM,KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.NO,
-        KC.NO,  fn.ost, KC_SSPC,KC.NO,  KC.NO, KC.EQL, KC_SSPH,
-        KC_FALT,KC.NO,  KC.NO,  KC.NO,  KC.DOT,KC.NO,  KC.TRNS,
+        KC.NO,  fn.ost, KC_SSPC,KC.TRNS,KC.NO, KC.EQL, KC_SSPH,
+        KC_FALT,KC.NO,  KC_SFT4,KC.NO,  KC.DOT,KC.NO,  KC.TRNS,
         KC.DOT, KC.NO,  KC.EQL, KC.N1,  KC.N3, KC.NO,  KC.TRNS,
         KC.LABK,KC.PLUS,KC.RPRN,KC.N4,  KC.N6, KC_SENT,KC.TRNS,
         KC.QUES,KC.NO,  KC.QUOT,KC.N7,  KC.N9, KC.NO,  KC.TRNS
@@ -818,8 +818,8 @@ Nana.keymap = [
         KC_CTLZ,KC.AT,  KC.DLR, KC.ASTR,KC.CIRC,KC.RPRN,KC.NO,
         KC_STAB,KC.F6,  KC.F8,  KC.LBRC,KC.COLN,KC.COLN,KC.NO,
         KC.NO,  KC.GRV, KC.UNDS,KC.LCBR,KC.NO,  KC.RO,  KC.NO,
-        KC.NO,  fn.ost, KC_SSPC,KC.NO,  KC.NO,  KC_FALT,KC.TRNS,
-        KC_FALT,KC.NO,  KC.NO,  KC.NO,  KC.NO,  KC.NO,  KC_SSPH,
+        KC.NO,  fn.ost, KC_SSPC,KC_SFT3,KC.NO,  KC_FALT,KC.TRNS,
+        KC_FALT,KC.NO,  KC.TRNS,KC.NO,  KC.NO,  KC.NO,  KC_SSPH,
         KC.TILD,KC.NO,  KC.EQL, KC.RCBR,KC.PIPE,KC.ENT, KC.TRNS,
         KC.F5,  KC.F7,  KC.F9,  KC.RBRC,KC.JYEN,KC_SENT,KC.TRNS,
         KC.EXLM,KC.HASH,KC.PERC,KC.AMPR,KC.LPRN,KC.NO,  KC.TRNS

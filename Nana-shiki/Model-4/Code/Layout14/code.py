@@ -542,9 +542,11 @@ def _full_copy_on(*args, **kwargs):
 def _sel_one_on(*args, **kwargs):
     queue_keys([KC.HONE, KC.HOME, KC.RSFT(KC.DOWN)]) # 一行選択
 def _del_fw_on(*args, **kwargs):
-    queue_keys([KC.RSFT(KC.HOME), KC.RSFT(KC.HOME), KC.DEL]) # 前方削除
+    if Nana.altkey:
+        queue_keys([KC.RSFT(KC.HOME), KC.RSFT(KC.HOME), KC.DEL]) # 前方削除
 def _del_bk_on(*args, **kwargs):
-    queue_keys([KC.RSFT(KC.END), KC.DEL]) # 後方削除
+    if Nana.altkey:
+        queue_keys([KC.RSFT(KC.END), KC.DEL]) # 後方削除
 def _dup_on(*args, **kwargs):
     queue_keys([KC.LCTL(KC.C), KC.LCTL(KC.V)])
 def _indent_on(*args, **kwargs):
@@ -820,7 +822,7 @@ Nana.keymap = [
     [
         KC_CTLZ,KC.GRV, KC.LCBR,KC.ASTR,KC.N8, KC.PERC,KC.NO,
         KC_ICTL,KC_CTLS,KC_CTLF,KC.MINS,KC.N5, KC.PLUS,KC.NO,
-        KC.ALT, KC_CTLX,KC_CTLV,KC.N0,  KC.N2, KC.SLSH,KC.MO,
+        KC.LALT,KC_CTLX,KC_CTLV,KC.N0,  KC.N2, KC.SLSH,KC.MO,
         KC.NO,  KC_CAPS,KC.TRNS,KC.RSFT,KC.NO, KC.NO,  KC_FCTL,
         KC.NO,  KC.NO,  KC.LSFT,KC.NO,  KC.DOT,KC.NO,  KC_FCTL,
         KC.NO,  KC_CTLC,KC.NO,  KC.N1,  KC.N3, KC.RALT,KC.TRNS,

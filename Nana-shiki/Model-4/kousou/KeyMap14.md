@@ -13,10 +13,11 @@
 ## FnA / FnB
 | 段 | 列1 | 2 | 3 | 4 | 5 | 6 |\||7 | 8 | 9 | 10 | 11 | 12 | 
 |:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|
-| 3A<br/>3B | ESC<br/>Ctl+Z | ?<br/>~ | @<br/>` | #<br/>Ctl+E | "<br/>{ | '<br/>} | \|| Sel1L<br/>* | Home<br/>7 | Ins<br/>8 | PgUp<br/>9 | BS2T<br/>% | BS<br/>-- |
-| 2A<br/>2B | Sft+Tab<br/>Indnt/Ctl | !<br/>Ctl+A | [<br/>Ctl+S | ]<br/>Ctl+D | (<br/>Ctl+F | )<br/>Ctl+G | \|| DUP<br/>- | End<br/>4 | Up<br/>5 | PgDn<br/>6 | DEL2E<br/>+ | DEL<br/>Sft+Enter |
+| 3A<br/>3B | ESC<br/>Ctl+Z | ?<br/>~ | @<br/>` | #<br/>Ctl+E | "<br/>{ | '<br/>} | \|| Sel1L<br/>* | Home<br/>7 | Ins<br/>8 | PgUp<br/>9 | *BS2T<br/>% | BS<br/>-- |
+| 2A<br/>2B | Sft+Tab<br/>Indnt/Ctl | !<br/>Ctl+A | [<br/>Ctl+S | ]<br/>Ctl+D | (<br/>Ctl+F | )<br/>Ctl+G | \|| DUP<br/>- | End<br/>4 | Up<br/>5 | PgDn<br/>6 | *DEL2E<br/>+ | DEL<br/>Sft+Enter |
 | 1A<br/>1B | <br/>Alt  | $<br/>-- | &<br/>Ctl+X | :<br/>Ctl+C | _<br/>CTL+V | =<br/>-- | \|| <br/>0 | Left<br/>1 | Down<br/>2 | Right<br/>3 | <br/>/ | Alt<br/>Alt |
 | 0A<br/>0B |  | | ^<br/>Caps |  | <br/>_FnB_ | Sfhit | \|| Shift | _FnA_<br/>-- |  | NumLk<br/>. |  |  |
+* ＊左Altと同時押し要
 
 ## Sft3 / FnC
 | 段 | 列1 | 2 | 3 | 4 | 5 | 6 |\||7 | 8 | 9 | 10 | 11 | 12 | 

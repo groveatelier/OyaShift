@@ -149,7 +149,7 @@ class NanaKeyboard(KMKKeyboard):
         def set_ime_mode(onoff):
             self.kana_mode_sw(onoff)
             self.ime_mode = 0
-        if self.ime_mode != 0 and self.kanaon:
+        if self.ime_mode != 0:
             if self.ime_mode == 256 and spend_time > 0.18:
                 set_ime_mode(True)
             elif self.ime_mode == 128:
@@ -245,15 +245,15 @@ class NanaKeyboard(KMKKeyboard):
                     self.winled = 1
                 if self.lock_status.get_scroll_lock():
                     self.winled += 2
-        elif cur_layer in (3,4,7):
+        elif cur_layer in (4,5):
             if self.kanaon:
-                cur_rgb = [32,24,0]
+                cur_rgb = [0,24,32]
             else:
                 cur_rgb = [0,0,0]
         elif cur_layer == 1:
             cur_rgb = [32,24,32]
-        elif cur_layer == 5:
-            cur_rgb = [0,24,32]
+        elif cur_layer == 3:
+            cur_rgb = [32,24,0]
         elif cur_layer == 6:
             cur_rgb = [32,0,32]
         else:
@@ -276,9 +276,10 @@ class NanaKeyboard(KMKKeyboard):
         if 1 in self.active_layers:
             self.active_layers.remove(1)
         if kanamode:
-            self.active_layers.insert(0, 1)
+            if self.kanaon:
+                self.active_layers.insert(0, 1)
+                combos.combos = combos_roma # Comboはローマ字入力
             self.keyQueue.append(self.kana_on[self.os])
-            combos.combos = combos_roma # Comboはローマ字入力
         else:
             self.keyQueue.append(self.kana_off[self.os])
             combos.combos = () # Combo解除

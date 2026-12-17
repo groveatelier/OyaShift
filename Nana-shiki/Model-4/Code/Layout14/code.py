@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式四型 (KMK_Firmware) 2026/12/16 [Layout14] quietgrobeatelier
+# 七式四型 (KMK_Firmware) 2026/12/17 [Layout14A] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -205,7 +205,7 @@ class NanaKeyboard(KMKKeyboard):
             return
 
         # Layer 固着判断
-        if spend_time > 5 and self.prev_layer > 2:
+        if spend_time > 16 and self.prev_layer > 2:
             self.blue_led.value = True
             self.release_stack()
             self.blue_led.value = False
@@ -785,52 +785,52 @@ Nana.keymap = [
 
     # Layer 2: Num Lock
     [
-        KC.ESC, KC.AT,  KC.DQUO,KC.ASTR,KC.N8, KC.NO,  KC.NO,
-        KC.TAB, KC.LBRC,KC.LPRN,KC.MINS,KC.N5, KC.PLUS,KC.NO,
-        KC.NO,  KC.AMPR,KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.NO,
-        KC.NO,  KC.CIRC,KC.SPC, KC.NO,  KC.NO, KC.NO,  KC.SPC,
-        KC.NO,  KC.NO,  KC.NO,  KC_FNA, KC.DOT,KC.NO,  KC.SPC,
-        KC.DLR, KC.COLN,KC.EQL, KC.N1,  KC.N3, KC.RO,  KC.TRNS,
-        KC.EXLM,KC.RBRC,KC.RPRN,KC.N4,  KC.N6, KC.ENT, KC.TRNS,
-        KC.QUES,KC.HASH,KC.QUOT,KC.N7,  KC.N9, KC.NO,  KC.TRNS
+        KC.ESC, KC.AT,  KC.LBRC,KC.ASTR,KC.N8, KC.NO,  KC.NO,
+        KC.TAB, KC.CIRC,KC.LPRN,KC.MINS,KC.N5, KC.PLUS,KC.NO,
+        KC.LALT,KC.JYEN,KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.NO,
+        KC.NO,  KC.NO,  KC.SPC, KC.RSFT,KC.NO, KC.NO,  KC.SPC,
+        KC.NO,  KC.NO,  KC.LSFT,KC_FNA, KC.DOT,KC.NO,  KC.SPC,
+        KC.RO,  KC.COLN,KC.EQL, KC.N1,  KC.N3, KC.RO,  KC.TRNS,
+        KC.TILD,KC.AMPR,KC.RPRN,KC.N4,  KC.N6, KC.ENT, KC.TRNS,
+        KC.EXLM,KC.HASH,KC.RBRC,KC.N7,  KC.N9, KC.NO,  KC.TRNS
     ],
 
     # Layer 3: Shift3 Layer
     [
         KC.ESC, KC.F2,  KC.F4,  KC.ASTR,KC.N8, KC.PERC,KC.NO,
         KC_STAB,KC.F6,  KC.F8,  KC.MINS,KC.N5, KC.PLUS,KC.NO,
-        KC.NO,  KC.F12, KC.JYEN,KC.N0,  KC.N2, KC.SLSH,KC.NO,
-        KC.NO,  fn.ost, KC_SSPC,KC.TRNS,KC.NO, KC.NO,  KC_SSPC,
-        KC.NO,  KC.NO,  KC.NO,  KC.NO,  KC.DOT,KC.NO,  KC.TRNS,
-        KC.F11, KC.NO,  KC.PIPE,KC.N1,  KC.N3, KC.RO,  KC.TRNS,
+        KC.LALT,KC.F12, KC.NO,  KC.N0,  KC.N2, KC.SLSH,KC.NO,
+        KC.NO,  fn.ost, KC_SSPC,KC.RSFT,KC.NO, KC.NO,  KC_SSPC,
+        KC.NO,  KC.NO,  KC.LSFT,KC.NO,  KC.DOT,KC.NO,  KC.TRNS,
+        KC.F11, KC.NO,  KC.NO,  KC.N1,  KC.N3, KC.RALT,KC.TRNS,
         KC.F5,  KC.F7,  KC.F9,  KC.N4,  KC.N6, KC_SENT,KC.TRNS,
         KC.F1,  KC.F3,  KC.F10, KC.N7,  KC.N9, KC.NO,  KC.TRNS
     ],
-
+    
     # Layer 4: FnA Layer
     [
-        KC.ESC, KC.AT,  KC.DQUO,fn.sel1,KC.INS, fn.delf,KC.NO,
-        KC_STAB,KC.LBRC,KC.LPRN,fn.dup, KC.UP,  fn.delb,KC.NO,
-        KC.NO,  KC.AMPR,KC.UNDS,KC.NO,  KC.DOWN,KC.NO,  KC.NO,
-        KC.NO,  KC.CIRC,KC.NO,  KC.RSFT,KC.NO,  KC.NO,  KC_FCTL,
+        KC.ESC, KC.AT,  KC.LBRC,fn.sel1,KC.INS, fn.delf,KC.NO,
+        KC_STAB,KC.CIRC,KC.LPRN,fn.dup, KC.UP,  fn.delb,KC.NO,
+        KC.NO,  KC.JYEN,KC.UNDS,KC.NO,  KC.DOWN,KC.NO,  KC.NO,
+        KC.NO,  KC.NO,  KC.NO,  KC.RSFT,KC.NO,  KC.NO,  KC_FCTL,
         KC.NO,  KC.NO,  KC.LSFT,KC.TRNS,KC.TG(2),KC.NO, KC_FCTL,
-        KC.DLR, KC.COLN,KC.EQL, KC.LEFT,KC.RGHT,KC.RALT,KC.TRNS,
-        KC.EXLM,KC.RBRC,KC.RPRN,KC.END, KC.PGDN,KC.DEL, KC.TRNS,
-        KC.QUES,KC.HASH,KC.QUOT,KC.HOME,KC.PGUP,KC.BKSP,KC.TRNS
+        KC.RO,  KC.COLN,KC.EQL, KC.LEFT,KC.RGHT,KC.RALT,KC.TRNS,
+        KC.TILD,KC.AMPR,KC.RPRN,KC.END, KC.PGDN,KC.DEL, KC.TRNS,
+        KC.EXLM,KC.HASH,KC.RBRC,KC.HOME,KC.PGUP,KC.BKSP,KC.TRNS
     ],
 
     # Layer 5: RfB Layer
     [
-        KC_CTLZ,KC.GRV, KC.LCBR,KC.ASTR,KC.N8, KC.PERC,KC.NO,
+        KC_CTLZ,KC.GRV, KC.DQUO,KC.ASTR,KC.N8, KC.PERC,KC.NO,
         KC_ICTL,KC_CTLS,KC_CTLF,KC.MINS,KC.N5, KC.PLUS,KC.NO,
         KC.LALT,KC_CTLX,KC_CTLV,KC.N0,  KC.N2, KC.SLSH,KC.MO,
         KC.NO,  KC_CAPS,KC.TRNS,KC.RSFT,KC.NO, KC.NO,  KC_FCTL,
         KC.NO,  KC.NO,  KC.LSFT,KC.NO,  KC.DOT,KC.NO,  KC_FCTL,
         KC.NO,  KC_CTLC,KC.NO,  KC.N1,  KC.N3, KC.RALT,KC.TRNS,
         KC_CTLA,KC_CTLD,KC_CTLG,KC.N4,  KC.N6, KC_SENT,KC.TRNS,
-        KC.TILD,KC_CTLE,KC.RCBR,KC.N7,  KC.N9, KC.NO,  KC.TRNS
+        KC.NO,  KC_CTLE,KC.QUOT,KC.N7,  KC.N9, KC.NO,  KC.TRNS
     ],
-
+    
     # Layer 6: RfC Layer
     [
         fn.ripl,KC.NO,  KC.NO,  fn.mhen,fn.app1,KC.NO,  KC.NO,

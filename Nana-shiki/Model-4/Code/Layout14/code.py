@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式四型 (KMK_Firmware) 2026/12/17 [Layout14A] quietgrobeatelier
+# 七式四型 (KMK_Firmware) 2026/12/18 [Layout14A] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -539,7 +539,7 @@ def _muhenkan_on(*args, **kwargs):
     if Nana.os == 0:
         Nana.keyQueue.append(KC.MHEN)
 def _full_copy_on(*args, **kwargs):
-    queue_keys([KC.LCTL(KC.A), KC.LCTL(KC.C)]) # 全コピー
+    queue_keys([KC.LCTL(KC.A), KC.LCTL(KC.C), KC.END]) # 全コピー
 def _sel_one_on(*args, **kwargs):
     queue_keys([KC.HONE, KC.HOME, KC.RSFT(KC.DOWN)]) # 一行選択
 def _del_fw_on(*args, **kwargs):
@@ -679,11 +679,11 @@ def process_controls():
                 if abs(move_x) > 2:
                     key_to_tap = KC.RIGHT if move_x > 0 else KC.LEFT
                     Nana.tap_key(key_to_tap)
-                    time.sleep(0.12)
+                    #time.sleep(0.06)
                 if abs(move_y) > 2:
                     key_to_tap = KC.DOWN if move_y > 0 else KC.UP
                     Nana.tap_key(key_to_tap)
-                    time.sleep(0.12)
+                    #time.sleep(0.06)
                 Nana.key_time = -1
 
 Nana.before_matrix_scan = process_controls

@@ -25,4 +25,4 @@
 | 3S<br/>3C | ESC<br/>REIPL | F1<br/>-- | F2<br/>-- | F3<br/>-- | F4<br/>-- | F10<br/>-- | \|| *<br/>無変換 | 7 '<br/>変換 | 8 (<br/>App1 | 9 )<br/>BriUP | %<br/>-- | <br/>Reload |
 | 2S<br/>2C | Sft+Tab/<br/>PrntSc | F5<br/>AnaCal | F6<br/>-- | F7<br/>--| F8<br/>-- | F9<br/>-- | \|| -=<br/>全角 | 4 $<br/>ひらがな | 5  %<br/>App2 | 6 &<br/>BriDN | +<br/>-- | -- |
 | 1S<br/>1C | Alt<br/>P.Brk | F11<br/>CtAl+DEL | F12<br/>-- | <br/>Ctl+AC | <br/>-- | <br/>Ctl+Brk | \|| 0<br/>かな | 1 !<br/>カタカナ | 2 "<br/>Mute | 3 #<br/>-- | / ?<br/>-- | Alt<br/>ScrLk |
-| 0S<br/>0C |  |  | <br/>IMESW |  | Spc<br/>-- | Shift<br/>-- | \|| Shift<br/>-- | | | <br/>_FnC_ |  | |
+| 0S<br/>0C |  |  | OS<br/>IMESW |  | Spc<br/>-- | Shift<br/>-- | \|| Shift<br/>-- | | | <br/>_FnC_ |  | |

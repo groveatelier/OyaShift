@@ -9,12 +9,12 @@
 |:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|
 | 0 | ESC  | w    | r    | y    | i    | p    | (NC) |  
 | 1 | Tab  | s    | f    | h    | k    | ;    | (NC) |  
-| 2 | LShift | x  | v    | n    | ,    | /    | (NC) |  
-| 3 | Caps | meta | LFnA | ROya | M-Btn | RAlt | L-Spc | 
-| 4 | LAlt | TBD  | LOya | RFnA | RFnC | NumL | R-Spc | 
-| 5 | z    | c    | b    | m    | .    | RShift | L-Btn | 
+| 2 | LAlt | x    | v    | n    | ,    | /    | M-Btn |  
+| 3 | -NC- | meta | LFnA | ROya | TBD  | -NC- | L-Spc | 
+| 4 | -NC- | TBD  | LOya | RFnA | RFnC | -NC- | R-Spc | 
+| 5 | z    | c    | b    | m    | .    | RAlt | L-Btn | 
 | 6 | a    | d    | g    | j    | l    | Enter | R-Btn |
-| 7 | q    | e    | t    | u    | o    | BS | D-Btn |
+| 7 | q    | e    | t    | u    | o    | BS   | D-Btn |
 
 ---
 

@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式四型 (KMK_Firmware) 2026/12/21 [Layout14A] quietgrobeatelier
+# 七式四型 (KMK_Firmware) 2026/12/21 [Layout14B] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -71,6 +71,7 @@ class NanaKeyboard(KMKKeyboard):
         self.cycle_count = 0
         self.ime_mode = 0
         self.altkey = False
+        self.sftkey = False
         self.keyQueue = []
         self.winled = 0
         self.kanaon = True
@@ -102,15 +103,29 @@ class NanaKeyboard(KMKKeyboard):
             if is_pressed:
                 if self.ime_mode == 30 and int_coord == 24:
                     self.ime_mode = 256
-                    #self.key_time = -1 # カタカナ回避の時間作り
                 else:
                     self.ime_mode = 128 if self.ime_mode != 0 else int_coord
+            if int_coord == 30:
+                self.sftkey = True if is_pressed else False
         elif int_coord in (14, 40): # Alt
             self.altkey = True if is_pressed else False
         elif int_coord != None:
-            self.ime_mode = 0
+            if self.sftkey and is_pressed:
+                skey = KC.LSFT(key)
+                if self.prev_layer == 0 and int_coord == 12:
+                    skey = KC.COLN
+                elif self.prev_layer == 4:
+                    if int_coord == 44:
+                        skey = KC.RPRN
+                    elif int_coord == 9:
+                        skey = KC.DQUO
+                    elif int_coord == 42:
+                        skey = KC.TILD
+                self.tap_key(skey)
+                return None
             if is_pressed is False:
                 self.gc_exec = False
+                self.ime_mode = 0
         self.key_time = -1
         return super().process_key(
             key,
@@ -764,10 +779,10 @@ Nana.keymap = [
         KC.TAB, KC.S,   KC.F,   KC.H,   KC.K,   KC.SCLN,KC.NO,
         KC_LBAL,KC.X,   KC.V,   KC.N,   KC.COMM,KC.SLSH,KC.NO,
         KC.NO,  KC.LWIN,KC_FNB, KC.RSFT,fn.atop,KC.NO,  KC.SPC,
-        KC.NO,  fn.maep,KC.LSFT,KC_FNA, KC_FNC, KC.NO,  KC_SFT3,
+        KC.NO,  fn.maep,KC.NO,  KC_FNA, KC_FNC, KC.NO,  KC_SFT3,
         KC.Z,   KC.C,   KC.B,   KC.M,   KC.DOT, KC_MBAL,KC.MB_LMB,
         KC.A,   KC.D,   KC.G,   KC.J,   KC.L,   KC.ENT, KC.MB_RMB,
-        KC.Q,   KC.E,   KC.T,   KC.U,   KC.O,   KC.NO,  fn.stck
+        KC.Q,   KC.E,   KC.T,   KC.U,   KC.O,   KC.JYEN,fn.stck
     ],
 
     # Layer 1: 日本語 Base Layer
@@ -779,7 +794,7 @@ Nana.keymap = [
         KC.NO,  fn.maep,KC_LOY,KC_FNA, KC_FNC, KC.NO,  KC_SFT3,
         jp.ZDOT,jp.SU,  jp.HE, jp.SO,  jp.HO,  KC_MBNO,KC.TRNS,
         KC.U,   jp.TE,  jp.SE, jp.TO,  KC.I,   KC.ENT, KC.TRNS,
-        jp.QDOT,jp.TA,  jp.SA, jp.TI,  jp.TU,  KC.NO,  KC.TRNS
+        jp.QDOT,jp.TA,  jp.SA, jp.TI,  jp.TU,  KC.JYEN,KC.TRNS
     ],
 
     # Layer 2: Num Lock
@@ -809,18 +824,18 @@ Nana.keymap = [
     # Layer 4: FnA Layer
     [
         KC.ESC, KC.AT,  KC.LBRC,fn.sel1,KC.INS, fn.delf,KC.NO,
-        KC_STAB,KC.CIRC,KC.LPRN,fn.dup, KC.UP,  fn.delb,KC.NO,
-        KC.NO,  KC.JYEN,KC.UNDS,KC.NO,  KC.DOWN,KC.NO,  KC.NO,
+        KC_STAB,KC.CIRC,KC.QUOT,fn.dup, KC.UP,  fn.delb,KC.NO,
+        KC.NO,  KC.NO,  KC.UNDS,KC.NO,  KC.DOWN,KC.NO,  KC.NO,
         KC.NO,  KC.NO,  KC.NO,  KC.RSFT,KC.NO,  KC.NO,  KC_FCTL,
-        KC.NO,  KC.NO,  KC.LSFT,KC.TRNS,KC.TG(2),KC.NO, KC_FCTL,
-        KC.RO,  KC.COLN,KC.EQL, KC.LEFT,KC.RGHT,KC.RALT,KC.TRNS,
-        KC.TILD,KC.AMPR,KC.RPRN,KC.END, KC.PGDN,KC.DEL, KC.TRNS,
+        KC.NO,  KC.NO,  KC.NO,  KC.TRNS,KC.TG(2),KC.NO, KC_FCTL,
+        KC.RO,  KC.NO,  KC.EQL, KC.LEFT,KC.RGHT,KC.RALT,KC.TRNS,
+        KC.GRV, KC.AMPR,KC.LPRN,KC.END, KC.PGDN,KC.DEL, KC.TRNS,
         KC.EXLM,KC.HASH,KC.RBRC,KC.HOME,KC.PGUP,KC.BKSP,KC.TRNS
     ],
 
     # Layer 5: RfB Layer
     [
-        KC_CTLZ,KC.GRV, KC.DQUO,KC.ASTR,KC.N8, KC.PERC,KC.NO,
+        KC_CTLZ,KC.NO,  KC.DQUO,KC.ASTR,KC.N8, KC.PERC,KC.NO,
         KC_ICTL,KC_CTLS,KC_CTLF,KC.MINS,KC.N5, KC.PLUS,KC.NO,
         KC.LALT,KC_CTLX,KC_CTLV,KC.N0,  KC.N2, KC.SLSH,KC.MO,
         KC.NO,  KC_CAPS,KC.TRNS,KC.RSFT,KC.NO, KC.NO,  KC_FCTL,

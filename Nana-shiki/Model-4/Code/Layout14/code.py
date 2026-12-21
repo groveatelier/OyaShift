@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式四型 (KMK_Firmware) 2026/12/21 [Layout14B] quietgrobeatelier
+# 七式四型 (KMK_Firmware) 2026/12/21 [Layout14C] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -104,10 +104,11 @@ class NanaKeyboard(KMKKeyboard):
                 if self.ime_mode == 30 and int_coord == 24:
                     self.ime_mode = 256
                 else:
-                    self.ime_mode = 128 if self.ime_mode != 0 else int_coord
-            if int_coord == 30:
-                self.sftkey = True if is_pressed else False
-        elif int_coord in (14, 40): # Alt
+                    self.ime_mode = 128 if self.ime_mode in (24, 30) else int_coord
+                self.sftkey = True
+            else:
+                self.sftkey = False
+        elif int_coord in (14, 40): # 半濁シフト
             self.altkey = True if is_pressed else False
         elif int_coord != None:
             if self.sftkey and is_pressed:
@@ -115,12 +116,15 @@ class NanaKeyboard(KMKKeyboard):
                 if self.prev_layer == 0 and int_coord == 12:
                     skey = KC.COLN
                 elif self.prev_layer == 4:
-                    if int_coord == 44:
-                        skey = KC.RPRN
-                    elif int_coord == 9:
+                    if int_coord == 36:
                         skey = KC.DQUO
                     elif int_coord == 42:
                         skey = KC.TILD
+                    elif int_coord == 8:
+                        skey = KC.PERC
+                elif self.prev_layer in (2, 3, 5):
+                    if int_coord == 10:
+                        skey = KC.PLUS
                 self.tap_key(skey)
                 return None
             if is_pressed is False:
@@ -557,10 +561,10 @@ def _full_copy_on(*args, **kwargs):
 def _sel_one_on(*args, **kwargs):
     queue_keys([KC.HONE, KC.HOME, KC.RSFT(KC.DOWN)]) # 一行選択
 def _del_fw_on(*args, **kwargs):
-    if Nana.altkey:
+    if Nana.sftkey:
         queue_keys([KC.RSFT(KC.HOME), KC.RSFT(KC.HOME), KC.DEL]) # 前方削除
 def _del_bk_on(*args, **kwargs):
-    if Nana.altkey:
+    if Nana.sftkey:
         queue_keys([KC.RSFT(KC.END), KC.DEL]) # 後方削除
 def _dup_on(*args, **kwargs):
     queue_keys([KC.LCTL(KC.C), KC.LCTL(KC.V)])
@@ -627,7 +631,7 @@ KC_CTLE = KC.LCTL(KC.E)
 KC_CTLD = KC.LCTL(KC.D)
 KC_CTLG = KC.LCTL(KC.G)
 
-KC_FSFT = KC.LM(0, KC.LSFT)
+KC_FSFT = KC.LM(0, KC.RSFT)
 KC_FCTL = KC.LM(0, KC.LCTL)
 KC_FWIN = KC.LM(0, KC.LWIN)
 KC_FNA = KC.MO(4)
@@ -635,14 +639,12 @@ KC_FNB = KC.LT(5, KC.SPC, tap_time=220)
 KC_FNC = KC.MO(6)
 KC_SFT3 = KC.LT(3, KC.SPC, tap_time=220)
 
-KC_ROY = KC.HT(KC.NO, KC_FSFT, tap_time=180)
-KC_LOY = KC.HT(KC.NO, KC_FSFT, tap_time=220)
+KC_ROY = KC.F17
+KC_LOY = KC.F18
 
 KC_ICTL = KC.HT(fn.indt, KC_FCTL, tap_time=220)
-KC_LBAL = KC.HT(KC.MB_LMB, KC.LALT, tap_time=220)
-KC_MBAL = KC.HT(KC.MB_MMB, KC.RALT, tap_time=220)
+KC_LBSF = KC.HT(KC.MB_LMB, KC.LSFT, tap_time=220)
 KC_LBNO = KC.HT(KC.MB_LMB, KC.NO, tap_time=220)
-KC_MBNO = KC.HT(KC.MB_MMB, KC.NO, tap_time=220)
 
 Nana.kana_on = [KC.LANG1, KC.HENK]
 Nana.kana_off = [KC.LANG2, KC.MHEN]
@@ -777,10 +779,10 @@ Nana.keymap = [
     [
         KC.ESC, KC.W,   KC.R,   KC.Y,   KC.I,   KC.P,   KC.NO,
         KC.TAB, KC.S,   KC.F,   KC.H,   KC.K,   KC.SCLN,KC.NO,
-        KC_LBAL,KC.X,   KC.V,   KC.N,   KC.COMM,KC.SLSH,KC.NO,
-        KC.NO,  KC.LWIN,KC_FNB, KC.RSFT,fn.atop,KC.NO,  KC.SPC,
+        KC_LBSF,KC.X,   KC.V,   KC.N,   KC.COMM,KC.SLSH,KC.MB_MMB,
+        KC.NO,  KC.LWIN,KC_FNB, KC.NO,  fn.atop,KC.NO,  KC.SPC,
         KC.NO,  fn.maep,KC.NO,  KC_FNA, KC_FNC, KC.NO,  KC_SFT3,
-        KC.Z,   KC.C,   KC.B,   KC.M,   KC.DOT, KC_MBAL,KC.MB_LMB,
+        KC.Z,   KC.C,   KC.B,   KC.M,   KC.DOT, KC.RSFT,KC.MB_LMB,
         KC.A,   KC.D,   KC.G,   KC.J,   KC.L,   KC.ENT, KC.MB_RMB,
         KC.Q,   KC.E,   KC.T,   KC.U,   KC.O,   KC.JYEN,fn.stck
     ],
@@ -789,10 +791,10 @@ Nana.keymap = [
     [
         KC.ESC, jp.KA,  jp.KO, jp.RA,  jp.KU,  KC.COMM,KC.NO,
         KC.TAB, jp.SI,  jp.KE, jp.HA,  jp.KI,  jp.NN,  KC.NO,
-        KC_LBNO,jp.HI,  jp.HU, jp.ME,  jp.NE,  KC.TRNS,KC.NO,
+        KC_LBNO,jp.HI,  jp.HU, jp.ME,  jp.NE,  KC.TRNS,KC.TRNS,
         KC.NO,  KC_FWIN,KC_FNB,KC_ROY, fn.atop,KC.NO,  KC.SPC,
         KC.NO,  fn.maep,KC_LOY,KC_FNA, KC_FNC, KC.NO,  KC_SFT3,
-        jp.ZDOT,jp.SU,  jp.HE, jp.SO,  jp.HO,  KC_MBNO,KC.TRNS,
+        jp.ZDOT,jp.SU,  jp.HE, jp.SO,  jp.HO,  KC.NO,  KC.TRNS,
         KC.U,   jp.TE,  jp.SE, jp.TO,  KC.I,   KC.ENT, KC.TRNS,
         jp.QDOT,jp.TA,  jp.SA, jp.TI,  jp.TU,  KC.JYEN,KC.TRNS
     ],
@@ -800,20 +802,20 @@ Nana.keymap = [
     # Layer 2: Num Lock
     [
         KC.ESC, KC.AT,  KC.LBRC,KC.ASTR,KC.N8, KC.NO,  KC.NO,
-        KC.TAB, KC.CIRC,KC.LPRN,KC.MINS,KC.N5, KC.PLUS,KC.NO,
-        KC.LALT,KC.JYEN,KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.NO,
+        KC.TAB, KC.CIRC,KC.LPRN,KC.MINS,KC.N5, KC.NO,  KC.NO,
+        KC.LSFT,KC.JYEN,KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
         KC.NO,  KC.NO,  KC.SPC, KC.RSFT,KC.NO, KC.NO,  KC.SPC,
         KC.NO,  KC.NO,  KC.LSFT,KC_FNA, KC.DOT,KC.NO,  KC.SPC,
-        KC.RO,  KC.COLN,KC.EQL, KC.N1,  KC.N3, KC.RO,  KC.TRNS,
+        KC.RO,  KC.COLN,KC.EQL, KC.N1,  KC.N3, KC.RSFT,KC.TRNS,
         KC.TILD,KC.AMPR,KC.RPRN,KC.N4,  KC.N6, KC.ENT, KC.TRNS,
         KC.EXLM,KC.HASH,KC.RBRC,KC.N7,  KC.N9, KC.NO,  KC.TRNS
     ],
 
     # Layer 3: Shift3 Layer
     [
-        KC.ESC, KC.F2,  KC.F4,  KC.ASTR,KC.N8, KC.PERC,KC.NO,
-        KC_STAB,KC.F6,  KC.F8,  KC.MINS,KC.N5, KC.PLUS,KC.NO,
-        KC.LALT,KC.F12, KC.NO,  KC.N0,  KC.N2, KC.SLSH,KC.NO,
+        KC.ESC, KC.F2,  KC.F4,  KC.ASTR,KC.N8, KC.NO,  KC.NO,
+        KC_STAB,KC.F6,  KC.F8,  KC.MINS,KC.N5, KC.NO,  KC.NO,
+        KC.LALT,KC.F12, KC.NO,  KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
         KC.NO,  fn.ost, KC_SSPC,KC.RSFT,KC.NO, KC.NO,  KC_SSPC,
         KC.NO,  KC.NO,  KC.LSFT,KC.NO,  KC.DOT,KC.NO,  KC.TRNS,
         KC.F11, KC.NO,  KC.NO,  KC.N1,  KC.N3, KC.RALT,KC.TRNS,
@@ -824,22 +826,22 @@ Nana.keymap = [
     # Layer 4: FnA Layer
     [
         KC.ESC, KC.AT,  KC.LBRC,fn.sel1,KC.INS, fn.delf,KC.NO,
-        KC_STAB,KC.CIRC,KC.QUOT,fn.dup, KC.UP,  fn.delb,KC.NO,
-        KC.NO,  KC.NO,  KC.UNDS,KC.NO,  KC.DOWN,KC.NO,  KC.NO,
-        KC.NO,  KC.NO,  KC.NO,  KC.RSFT,KC.NO,  KC.NO,  KC_FCTL,
+        KC_STAB,KC.CIRC,KC.LPRN,fn.dup, KC.UP,  fn.delb,KC.NO,
+        KC.LALT,KC.NO,  KC.UNDS,KC.NO,  KC.DOWN,KC.NO,  KC.TRNS,
+        KC.NO,  KC.NO,  KC_FSFT,KC.RSFT,KC.NO,  KC.NO,  KC_FCTL,
         KC.NO,  KC.NO,  KC.NO,  KC.TRNS,KC.TG(2),KC.NO, KC_FCTL,
-        KC.RO,  KC.NO,  KC.EQL, KC.LEFT,KC.RGHT,KC.RALT,KC.TRNS,
-        KC.GRV, KC.AMPR,KC.LPRN,KC.END, KC.PGDN,KC.DEL, KC.TRNS,
+        KC.RO,  KC.QUOT,KC.EQL, KC.LEFT,KC.RGHT,KC.RALT,KC.TRNS,
+        KC.GRV, KC.AMPR,KC.RPRN,KC.END, KC.PGDN,KC.DEL, KC.TRNS,
         KC.EXLM,KC.HASH,KC.RBRC,KC.HOME,KC.PGUP,KC.BKSP,KC.TRNS
     ],
 
     # Layer 5: RfB Layer
     [
-        KC_CTLZ,KC.NO,  KC.DQUO,KC.ASTR,KC.N8, KC.PERC,KC.NO,
-        KC_ICTL,KC_CTLS,KC_CTLF,KC.MINS,KC.N5, KC.PLUS,KC.NO,
-        KC.LALT,KC_CTLX,KC_CTLV,KC.N0,  KC.N2, KC.SLSH,KC.MO,
-        KC.NO,  KC_CAPS,KC.TRNS,KC.RSFT,KC.NO, KC.NO,  KC_FCTL,
-        KC.NO,  KC.NO,  KC.LSFT,KC.NO,  KC.DOT,KC.NO,  KC_FCTL,
+        KC_CTLZ,KC.NO,  KC.DQUO,KC.ASTR,KC.N8, KC.NO,  KC.NO,
+        KC_ICTL,KC_CTLS,KC_CTLF,KC.MINS,KC.N5, KC.NO,  KC.NO,
+        KC.LALT,KC_CTLX,KC_CTLV,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
+        KC.NO,  KC_CAPS,KC.TRNS,KC.NO,  KC.NO, KC.NO,  KC_FCTL,
+        KC.NO,  KC.NO,  KC.LSFT,KC_FSFT,KC.DOT,KC.NO,  KC_FCTL,
         KC.NO,  KC_CTLC,KC.NO,  KC.N1,  KC.N3, KC.RALT,KC.TRNS,
         KC_CTLA,KC_CTLD,KC_CTLG,KC.N4,  KC.N6, KC_SENT,KC.TRNS,
         KC.NO,  KC_CTLE,KC.QUOT,KC.N7,  KC.N9, KC.NO,  KC.TRNS

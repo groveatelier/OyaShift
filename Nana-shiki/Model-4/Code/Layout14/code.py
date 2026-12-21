@@ -125,6 +125,8 @@ class NanaKeyboard(KMKKeyboard):
                 elif self.prev_layer in (2, 3, 5):
                     if int_coord == 10:
                         skey = KC.PLUS
+                    elif int_coord == 12:
+                        skey = KC.COLN 
                 self.tap_key(skey)
                 return None
             if is_pressed is False:
@@ -802,7 +804,7 @@ Nana.keymap = [
     # Layer 2: Num Lock
     [
         KC.ESC, KC.AT,  KC.LBRC,KC.ASTR,KC.N8, KC.NO,  KC.NO,
-        KC.TAB, KC.CIRC,KC.LPRN,KC.MINS,KC.N5, KC.NO,  KC.NO,
+        KC.TAB, KC.CIRC,KC.LPRN,KC.MINS,KC.N5, KC.SCLN,KC.NO,
         KC.LSFT,KC.JYEN,KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
         KC.NO,  KC.NO,  KC.SPC, KC.RSFT,KC.NO, KC.NO,  KC.SPC,
         KC.NO,  KC.NO,  KC.LSFT,KC_FNA, KC.DOT,KC.NO,  KC.SPC,
@@ -814,7 +816,7 @@ Nana.keymap = [
     # Layer 3: Shift3 Layer
     [
         KC.ESC, KC.F2,  KC.F4,  KC.ASTR,KC.N8, KC.NO,  KC.NO,
-        KC_STAB,KC.F6,  KC.F8,  KC.MINS,KC.N5, KC.NO,  KC.NO,
+        KC_STAB,KC.F6,  KC.F8,  KC.MINS,KC.N5, KC.SCLN,KC.NO,
         KC.LALT,KC.F12, KC.NO,  KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
         KC.NO,  fn.ost, KC_SSPC,KC.RSFT,KC.NO, KC.NO,  KC_SSPC,
         KC.NO,  KC.NO,  KC.LSFT,KC.NO,  KC.DOT,KC.NO,  KC.TRNS,
@@ -827,7 +829,7 @@ Nana.keymap = [
     [
         KC.ESC, KC.AT,  KC.LBRC,fn.sel1,KC.INS, fn.delf,KC.NO,
         KC_STAB,KC.CIRC,KC.LPRN,fn.dup, KC.UP,  fn.delb,KC.NO,
-        KC.LALT,KC.NO,  KC.UNDS,KC.NO,  KC.DOWN,KC.NO,  KC.TRNS,
+        KC.LALT,KC.SCLN,KC.UNDS,KC.NO,  KC.DOWN,KC.NO,  KC.TRNS,
         KC.NO,  KC.NO,  KC_FSFT,KC.RSFT,KC.NO,  KC.NO,  KC_FCTL,
         KC.NO,  KC.NO,  KC.NO,  KC.TRNS,KC.TG(2),KC.NO, KC_FCTL,
         KC.RO,  KC.QUOT,KC.EQL, KC.LEFT,KC.RGHT,KC.RALT,KC.TRNS,
@@ -838,7 +840,7 @@ Nana.keymap = [
     # Layer 5: RfB Layer
     [
         KC_CTLZ,KC.NO,  KC.DQUO,KC.ASTR,KC.N8, KC.NO,  KC.NO,
-        KC_ICTL,KC_CTLS,KC_CTLF,KC.MINS,KC.N5, KC.NO,  KC.NO,
+        KC_ICTL,KC_CTLS,KC_CTLF,KC.MINS,KC.N5, KC.SCLN,KC.NO,
         KC.LALT,KC_CTLX,KC_CTLV,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
         KC.NO,  KC_CAPS,KC.TRNS,KC.NO,  KC.NO, KC.NO,  KC_FCTL,
         KC.NO,  KC.NO,  KC.LSFT,KC_FSFT,KC.DOT,KC.NO,  KC_FCTL,

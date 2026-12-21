@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式四型 (KMK_Firmware) 2026/12/18 [Layout14A] quietgrobeatelier
+# 七式四型 (KMK_Firmware) 2026/12/21 [Layout14A] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -98,21 +98,20 @@ class NanaKeyboard(KMKKeyboard):
     def process_key(
         self, key: Key, is_pressed: bool, int_coord: Optional[int] = None
     ) -> None:
-        if is_pressed:
-            if int_coord == 30:  # LOY
-                self.ime_mode = 128 if self.ime_mode & 3 else 1
-            elif int_coord == 24: # ROY
-                self.ime_mode = 256 if self.ime_mode == 1 else 2
-                self.key_time = -1 # カタカナ回避の時間作り
-            elif int_coord == None:
-                pass
-            else:
-                self.ime_mode = 0
-        else:
-            self.gc_exec = False
-        self.key_time = -1
-        if int_coord == 14 or int_coord == 40:
+        if int_coord in (24, 30): # ROY, LOY
+            if is_pressed:
+                if self.ime_mode == 30 and int_coord == 24:
+                    self.ime_mode = 256
+                    #self.key_time = -1 # カタカナ回避の時間作り
+                else:
+                    self.ime_mode = 128 if self.ime_mode != 0 else int_coord
+        elif int_coord in (14, 40): # Alt
             self.altkey = True if is_pressed else False
+        elif int_coord != None:
+            self.ime_mode = 0
+            if is_pressed is False:
+                self.gc_exec = False
+        self.key_time = -1
         return super().process_key(
             key,
             is_pressed,

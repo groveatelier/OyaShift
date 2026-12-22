@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式四型 (KMK_Firmware) 2026/12/21 [Layout14C] quietgrobeatelier
+# 七式四型 (KMK_Firmware) 2026/12/22 [Layout14D] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -116,7 +116,11 @@ class NanaKeyboard(KMKKeyboard):
                 if self.prev_layer == 0 and int_coord == 12:
                     skey = KC.COLN
                 elif self.prev_layer == 4:
-                    if int_coord == 36:
+                    if int_coord == 44:
+                        skey = KC.QUOT
+                    elif int_coord == 37:
+                        skey = KC.UNDS
+                    elif int_coord == 9:
                         skey = KC.DQUO
                     elif int_coord == 42:
                         skey = KC.TILD
@@ -805,11 +809,11 @@ Nana.keymap = [
     [
         KC.ESC, KC.AT,  KC.LBRC,KC.ASTR,KC.N8, KC.NO,  KC.NO,
         KC.TAB, KC.CIRC,KC.LPRN,KC.MINS,KC.N5, KC.SCLN,KC.NO,
-        KC.LSFT,KC.JYEN,KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
-        KC.NO,  KC.NO,  KC.SPC, KC.RSFT,KC.NO, KC.NO,  KC.SPC,
+        KC.LSFT,KC.SCLN,KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
+        KC.NO,  KC.NO,  KC_FNB, KC.RSFT,KC.NO, KC.NO,  KC.SPC,
         KC.NO,  KC.NO,  KC.LSFT,KC_FNA, KC.DOT,KC.NO,  KC.SPC,
-        KC.RO,  KC.COLN,KC.EQL, KC.N1,  KC.N3, KC.RSFT,KC.TRNS,
-        KC.TILD,KC.AMPR,KC.RPRN,KC.N4,  KC.N6, KC.ENT, KC.TRNS,
+        KC.RO,  KC.QUOT,KC.EQL, KC.N1,  KC.N3, KC.RSFT,KC.TRNS,
+        KC.GRV, KC.AMPR,KC.RPRN,KC.N4,  KC.N6, KC.ENT, KC.TRNS,
         KC.EXLM,KC.HASH,KC.RBRC,KC.N7,  KC.N9, KC.NO,  KC.TRNS
     ],
 
@@ -830,8 +834,8 @@ Nana.keymap = [
         KC.ESC, KC.AT,  KC.LBRC,fn.sel1,KC.INS, fn.delf,KC.NO,
         KC_STAB,KC.CIRC,KC.LPRN,fn.dup, KC.UP,  fn.delb,KC.NO,
         KC.LALT,KC.SCLN,KC.UNDS,KC.NO,  KC.DOWN,KC.NO,  KC.TRNS,
-        KC.NO,  KC.NO,  KC_FSFT,KC.RSFT,KC.NO,  KC.NO,  KC_FCTL,
-        KC.NO,  KC.NO,  KC.NO,  KC.TRNS,KC.TG(2),KC.NO, KC_FCTL,
+        KC.NO,  KC.NO,  KC_FSFT,KC.RSFT,KC.NO,  KC.NO,  KC_FSFT,
+        KC.NO,  KC.NO,  KC.NO,  KC.TRNS,KC.TG(2),KC.NO, KC.SPC,
         KC.RO,  KC.QUOT,KC.EQL, KC.LEFT,KC.RGHT,KC.RALT,KC.TRNS,
         KC.GRV, KC.AMPR,KC.RPRN,KC.END, KC.PGDN,KC.DEL, KC.TRNS,
         KC.EXLM,KC.HASH,KC.RBRC,KC.HOME,KC.PGUP,KC.BKSP,KC.TRNS
@@ -842,8 +846,8 @@ Nana.keymap = [
         KC_CTLZ,KC.NO,  KC.DQUO,KC.ASTR,KC.N8, KC.NO,  KC.NO,
         KC_ICTL,KC_CTLS,KC_CTLF,KC.MINS,KC.N5, KC.SCLN,KC.NO,
         KC.LALT,KC_CTLX,KC_CTLV,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
-        KC.NO,  KC_CAPS,KC.TRNS,KC.NO,  KC.NO, KC.NO,  KC_FCTL,
-        KC.NO,  KC.NO,  KC.LSFT,KC_FSFT,KC.DOT,KC.NO,  KC_FCTL,
+        KC.NO,  KC_CAPS,KC.TRNS,KC.NO,  KC.NO, KC.NO,  KC.SPC,
+        KC.NO,  KC.NO,  KC.LSFT,KC_FSFT,KC.DOT,KC.NO,  KC_FSFT,
         KC.NO,  KC_CTLC,KC.NO,  KC.N1,  KC.N3, KC.RALT,KC.TRNS,
         KC_CTLA,KC_CTLD,KC_CTLG,KC.N4,  KC.N6, KC_SENT,KC.TRNS,
         KC.NO,  KC_CTLE,KC.QUOT,KC.N7,  KC.N9, KC.NO,  KC.TRNS

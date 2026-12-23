@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式四型 (KMK_Firmware) 2026/12/22 [Layout14NC] quietgrobeatelier
+# 七式四型 (KMK_Firmware) 2026/12/23 [Layout14NC] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -106,17 +106,22 @@ class NanaKeyboard(KMKKeyboard):
             animation_mode=AnimationModes.STATIC,
         )
 
+    def set_moassi(self, is_press, int_coord):
+        if int_coord in (24, 30):
+            self.sftkey = True if is_press else False
+        else:
+            if int_coord in (14, 40):
+              self.altkey = True if is_press else False
+            if not is_press and int_coord != None:
+                self.ime_mode = 0
+                self.gc_exec = False
+
     def kana_time(self, spend_time):
-        if self.senkokey[1] is not None and spend_time > .06: # 60ms以上
+        if self.senkokey[1] is not None and spend_time > .08: # 80ms以上
             self.push_kana9()
 
     def push_kana9(self):
-        ofs = 0
-        if self.senkokey[0] == 30:
-            ofs = 1
-        elif self.senkokey[0] == 24:
-            ofs = 2
-        moji = self.senkokey[1][ofs]
+        moji = self.senkokey[1][self.senkokey[0]]
         if len(moji) > 0:
             if moji[0] == '.':
                 key_code = getattr(KC, moji[1:], None)
@@ -130,59 +135,47 @@ class NanaKeyboard(KMKKeyboard):
                         self.keyQueue.append(key_code)
         self.senkokey[1] = None
 
-    def oya_kana(self, oyakey, is_pressed):
-        if oyakey in (24, 30):
-            if is_pressed:
-                if self.ime_mode == 30 and oyakey == 24:
-                    self.ime_mode = 256
-                elif self.ime_mode > 0 and oyakey == 30:
-                    self.ime_mode = 128
-                else:
-                    self.ime_mode = oyakey
-                self.sftkey = True
-                self.senkokey[0] = oyakey
-                if self.prev_layer == 1 and self.senkokey[1] is not None:
-                    self.push_kana9()
-            else:
-                self.sftkey = False
-                self.senkokey[0] = 0
-            return True
-        return False
+    def oya_pressed(self, oyaid):
+        self.senkokey[0] = oyaid
+        if self.senkokey[1] is not None:
+            self.push_kana9()
+        if self.ime_mode == 1 and oyaid == 2:
+            self.ime_mode = 256
+        elif oyaid == 1 and self.ime_mode:
+            self.ime_mode = 128
+        else:
+            self.ime_mode = oyaid
+
+    def oya_released(self):
+        self.senkokey[0] = 0
+
+    def key_agent(self, int_coord):
+        agentinfo = { 
+            ((0,2,3,5), ((12, KC.COLN),)),
+            ((2,3,5), ((10, KC.PLUS),)),
+            ((4,), ((44, KC.QUOT),(37, KC.UNDS),(9, KC.DQUO),(42, KC.TILD),(8, KC.PERC))),
+        }
+        akey = None
+        for info in agentinfo:
+            if self.prev_layer in info[0]:
+                for ags in info[1]:
+                    if int_coord == ags[0]:
+                        akey = ags[1]
+                        break
+        return akey
 
     def process_key(
         self, key: Key, is_pressed: bool, int_coord: Optional[int] = None
     ) -> None:
         self.key_time = -1
-        if self.oya_kana(int_coord, is_pressed):
-            pass
-        elif int_coord in (14, 40): # 半濁シフト
-            self.altkey = True if is_pressed else False
-        elif int_coord != None:
-            if self.sftkey and is_pressed:
-                skey = KC.LSFT(key)
-                if self.prev_layer == 0 and int_coord == 12:
-                    skey = KC.COLN
-                elif self.prev_layer == 4:
-                    if int_coord == 44:
-                        skey = KC.QUOT
-                    elif int_coord == 37:
-                        skey = KC.UNDS
-                    elif int_coord == 9:
-                        skey = KC.DQUO
-                    elif int_coord == 42:
-                        skey = KC.TILD
-                    elif int_coord == 8:
-                        skey = KC.PERC
-                elif self.prev_layer in (2, 3, 5):
-                    if int_coord == 10:
-                        skey = KC.PLUS
-                    elif int_coord == 12:
-                        skey = KC.COLN 
-                self.tap_key(skey)
+        self.set_moassi(is_pressed, int_coord)
+        if int_coord != None and self.sftkey and is_pressed:
+            agent = self.key_agent(int_coord)
+            if agent == None and self.prev_layer != 1:
+                agent = KC.LSFT(key)
+            if agent != None:
+                self.tap_key(agent)
                 return None
-            if is_pressed is False:
-                self.gc_exec = False
-                self.ime_mode = 0
         return super().process_key(
             key,
             is_pressed,
@@ -544,6 +537,13 @@ boost_sw.pull = digitalio.Pull.UP
 # -------------------------------------------------------------------
 # 2. カスタムキー
 # -------------------------------------------------------------------
+def _roya_on(key, kb, *args):
+    kb.oya_pressed(2)
+def _loya_on(key, kb, *args):
+    kb.oya_pressed(1)
+def _oya_off(key, kb, *args):
+    kb.oya_released()
+
 def kana_arms(key, kb, *args):
     if kb.senkokey[1] is not None:
         kb.senkokey[0] = 0
@@ -631,11 +631,21 @@ class FnKeys:
     def __init__(self):
         self.id = 'fnk'
         self.make_fnkeys()
+        self.make_oyakeys()
 
     def make_fnkeys(self):
         global FuncKeys, Func_handlers
         for fname, hndl in Func_handlers.items():
             key = make_key(names=self.id, on_press=hndl)
+            setattr(self, fname, key)
+    
+    def make_oyakeys(self):
+        oyahan = {
+            'roy': (_roya_on, _oya_off), 
+            'loy': (_loya_on, _oya_off),
+        }
+        for fname, (onhand, offhand) in oyahan.items():
+            key = make_key(names=self.id, on_press=onhand, on_release=offhand)
             setattr(self, fname, key)
 
 jp = JPkeys()
@@ -666,9 +676,6 @@ KC_FNA = KC.MO(4)
 KC_FNB = KC.LT(5, KC.SPC, tap_time=220)
 KC_FNC = KC.MO(6)
 KC_SFT3 = KC.LT(3, KC.SPC, tap_time=220)
-
-KC_ROY = KC.NO
-KC_LOY = KC.NO
 
 KC_ICTL = KC.HT(fn.indt, KC_FCTL, tap_time=220)
 KC_LBSF = KC.HT(KC.MB_LMB, KC.LSFT, tap_time=220)
@@ -739,14 +746,14 @@ Nana.before_matrix_scan = process_controls
 Nana.keymap = [
     # Layer 0: Base Layer
     [
-        KC.ESC, KC.W,   KC.R,   KC.Y,   KC.I,   KC.P,   KC.NO,
-        KC.TAB, KC.S,   KC.F,   KC.H,   KC.K,   KC.SCLN,KC.NO,
-        KC_LBSF,KC.X,   KC.V,   KC.N,   KC.COMM,KC.SLSH,KC.MB_MMB,
-        KC.NO,  KC.LWIN,KC_FNB, KC.NO,  fn.atop,KC.NO,  KC.SPC,
-        KC.NO,  fn.maep,KC.NO,  KC_FNA, KC_FNC, KC.NO,  KC_SFT3,
-        KC.Z,   KC.C,   KC.B,   KC.M,   KC.DOT, KC.RSFT,KC.MB_LMB,
-        KC.A,   KC.D,   KC.G,   KC.J,   KC.L,   KC.ENT, KC.MB_RMB,
-        KC.Q,   KC.E,   KC.T,   KC.U,   KC.O,   KC.JYEN,fn.stck
+        KC.ESC, KC.W,   KC.R,  KC.Y,  KC.I,   KC.P,   KC.NO,
+        KC.TAB, KC.S,   KC.F,  KC.H,  KC.K,   KC.SCLN,KC.NO,
+        KC_LBSF,KC.X,   KC.V,  KC.N,  KC.COMM,KC.SLSH,KC.MB_MMB,
+        KC.NO,  KC.LWIN,KC_FNB,fn.roy,fn.atop,KC.NO,  KC.SPC,
+        KC.NO,  fn.maep,fn.loy,KC_FNA,KC_FNC, KC.NO,  KC_SFT3,
+        KC.Z,   KC.C,   KC.B,  KC.M,  KC.DOT, KC.RSFT,KC.MB_LMB,
+        KC.A,   KC.D,   KC.G,  KC.J,  KC.L,   KC.ENT, KC.MB_RMB,
+        KC.Q,   KC.E,   KC.T,  KC.U,  KC.O,   KC.JYEN,fn.stck,
     ],
 
     # Layer 1: 日本語 Base Layer
@@ -754,11 +761,11 @@ Nana.keymap = [
         KC.ESC, jp.c3,  jp.c5, jp.c7, jp.c9,  jp.cb,  KC.NO,
         KC.TAB, jp.b3,  jp.b5, jp.b7, jp.b9,  jp.bb,  KC.NO,
         KC_LBNO,jp.a3,  jp.a5, jp.a7, jp.a9,  jp.ab,  KC.TRNS,
-        KC.NO,  KC_FWIN,KC_FNB,KC_ROY,fn.atop,KC.NO,  KC_SSPC,
-        KC.NO,  fn.maep,KC_LOY,KC_FNA,KC_FNC, KC.NO,  KC_SFT3,
+        KC.NO,  KC_FWIN,KC_FNB,fn.roy,fn.atop,KC.NO,  KC_SSPC,
+        KC.NO,  fn.maep,fn.loy,KC_FNA,KC_FNC, KC.NO,  KC_SFT3,
         jp.a2,  jp.a4,  jp.a6, jp.a8, jp.aa,  KC.NO,  KC.TRNS,
         jp.b2,  jp.b4,  jp.b6, jp.b8, jp.ba,  KC.ENT, KC.TRNS,
-        jp.c2,  jp.c4,  jp.c6, jp.c8, jp.ca,  KC.JYEN,KC.TRNS
+        jp.c2,  jp.c4,  jp.c6, jp.c8, jp.ca,  KC.JYEN,KC.TRNS,
     ],
 
     # Layer 2: Num Lock
@@ -770,7 +777,7 @@ Nana.keymap = [
         KC.NO,  KC.NO,  KC.LSFT,KC_FNA, KC.DOT,KC.NO,  KC.SPC,
         KC.RO,  KC.QUOT,KC.EQL, KC.N1,  KC.N3, KC.RSFT,KC.TRNS,
         KC.GRV, KC.AMPR,KC.RPRN,KC.N4,  KC.N6, KC.ENT, KC.TRNS,
-        KC.EXLM,KC.HASH,KC.RBRC,KC.N7,  KC.N9, KC.NO,  KC.TRNS
+        KC.EXLM,KC.HASH,KC.RBRC,KC.N7,  KC.N9, KC.NO,  KC.TRNS,
     ],
 
     # Layer 3: Shift3 Layer
@@ -782,19 +789,19 @@ Nana.keymap = [
         KC.NO,  KC.NO,  KC.LSFT,KC.NO,  KC.DOT,KC.NO,  KC.TRNS,
         KC.F11, KC.NO,  KC.NO,  KC.N1,  KC.N3, KC.RALT,KC.TRNS,
         KC.F5,  KC.F7,  KC.F9,  KC.N4,  KC.N6, KC_SENT,KC.TRNS,
-        KC.F1,  KC.F3,  KC.F10, KC.N7,  KC.N9, KC.NO,  KC.TRNS
+        KC.F1,  KC.F3,  KC.F10, KC.N7,  KC.N9, KC.NO,  KC.TRNS,
     ],
     
     # Layer 4: FnA Layer
     [
         KC.ESC, KC.AT,  KC.LBRC,fn.sel1,KC.INS, fn.delf,KC.NO,
         KC_STAB,KC.CIRC,KC.LPRN,fn.dup, KC.UP,  fn.delb,KC.NO,
-        KC.LALT,KC.SCLN,KC.UNDS,KC.NO,  KC.DOWN,KC.NO,  KC.TRNS,
+        KC.LALT,KC.NO,  KC.UNDS,KC.NO,  KC.DOWN,KC.NO,  KC.TRNS,
         KC.NO,  KC.NO,  KC_FSFT,KC.RSFT,KC.NO,  KC.NO,  KC_FSFT,
         KC.NO,  KC.NO,  KC.NO,  KC.TRNS,KC.TG(2),KC.NO, KC.SPC,
-        KC.RO,  KC.QUOT,KC.EQL, KC.LEFT,KC.RGHT,KC.RALT,KC.TRNS,
+        KC.RO,  KC.NO,  KC.EQL, KC.LEFT,KC.RGHT,KC.RALT,KC.TRNS,
         KC.GRV, KC.AMPR,KC.RPRN,KC.END, KC.PGDN,KC.DEL, KC.TRNS,
-        KC.EXLM,KC.HASH,KC.RBRC,KC.HOME,KC.PGUP,KC.BKSP,KC.TRNS
+        KC.EXLM,KC.HASH,KC.RBRC,KC.HOME,KC.PGUP,KC.BKSP,KC.TRNS,
     ],
 
     # Layer 5: RfB Layer
@@ -806,7 +813,7 @@ Nana.keymap = [
         KC.NO,  KC.NO,  KC.LSFT,KC_FSFT,KC.DOT,KC.NO,  KC_FSFT,
         KC.NO,  KC_CTLC,KC.NO,  KC.N1,  KC.N3, KC.RALT,KC.TRNS,
         KC_CTLA,KC_CTLD,KC_CTLG,KC.N4,  KC.N6, KC_SENT,KC.TRNS,
-        KC.NO,  KC_CTLE,KC.QUOT,KC.N7,  KC.N9, KC.NO,  KC.TRNS
+        KC.NO,  KC_CTLE,KC.QUOT,KC.N7,  KC.N9, KC.NO,  KC.TRNS,
     ],
     
     # Layer 6: RfC Layer
@@ -818,7 +825,7 @@ Nana.keymap = [
         KC.NO,  KC.NO,  KC.NO,  KC.NO,  KC.TRNS,KC.NO,  KC.NO,
         KC_CADL,fn.ctac,KC_CBRK,KC.LANG4,KC.NO, KC.SLCR,KC.NO,
         fn.acal,KC.NO,  KC.NO, KC.LANG3,KC.BRID,KC.NO,  KC.NO,
-        KC.NO,  KC.NO,  KC.NO,  fn.henk,KC.BRIU,KC.RELOAD,KC.NO 
+        KC.NO,  KC.NO,  KC.NO,fn.henk,KC.BRIU,KC.RELOAD,KC.NO,
     ]
 ]
 

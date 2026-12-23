@@ -807,7 +807,7 @@ Nana.keymap = [
 
     # Layer 2: Num Lock
     [
-        KC.ESC, KC.AT,  KC.LBRC,KC.ASTR,KC.N8, KC.NO,  KC.NO,
+        KC.ESC, KC.AT,  KC.LBRC,KC.ASTR,KC.N8, KC.NO,  KC.NO,F
         KC.TAB, KC.CIRC,KC.LPRN,KC.MINS,KC.N5, KC.SCLN,KC.NO,
         KC.LSFT,KC.SCLN,KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
         KC.NO,  KC.NO,  KC_FNB, KC.RSFT,KC.NO, KC.NO,  KC.SPC,

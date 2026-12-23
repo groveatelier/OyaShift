@@ -33,7 +33,7 @@ kanainfo = [
     ['c7','ra','pa','yo'],['c8','ti','di','ni'],['c9','ku','gu','ru'],['ca','tu','du','ma'],['cb','.COMM','pi','xe'],
     ['b2','u','wo','vu'],['b3','si','a','zi'],['b4','te','na','de'],['b5','ke','xyu','ge'],['b6','se','mo','ze'],
     ['b7','ha','ba','mi'],['b8','to','do','o'],['b9','ki','gi','no'],['ba','i','po','xyo'],['bb','nn','.LABK','xtu'],
-    ['a2','.DOT','xu','kigou'],['a3','hi','.MINS','bi'],['a4','su','ro','zu'],['a5','hu','ya','bu'],['a6','he','be','xi'],
+    ['a2','.DOT','xu','kigou'],['a3','hi','.MINS','bi'],['a4','su','ro','zu'],['a5','hu','ya','bu'],['a6','he','xi','be'],
     ['a7','me','pu','nu'],['a8','so','zo','yu'],['a9','ne','pe','mu'],['aa','ho','bo','wa'],['ab','.SLSH','.RABK','xo'],
 ]
 

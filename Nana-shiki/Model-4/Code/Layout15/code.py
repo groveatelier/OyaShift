@@ -185,9 +185,6 @@ class NanaKeyboard(KMKKeyboard):
             self.ime_mode = 128
         else:
             self.ime_mode = oyaid
-
-    def oya_released(self):
-        self.senkokey[0] = 0
     
     def process_key(
         self, key: Key, is_pressed: bool, int_coord: Optional[int] = None
@@ -205,11 +202,13 @@ class NanaKeyboard(KMKKeyboard):
                 if self.prev_layer != 1:
                     self.delayBuf.append([agentshift,int_coord])
                 return None
-            elif self.sfthold:
-                key = agentshift
-                self.sfthold = False
-            elif len(self.delayBuf) > 0:
-                self.delayBuf = []
+            else:
+                self.senkokey[0] = 0 # 親シフト解除
+                if self.sfthold:
+                    key = agentshift
+                    self.sfthold = False
+                elif len(self.delayBuf) > 0:
+                    self.delayBuf = []
         if int_coord != None and self.prev_layer != 1 and not is_layer_key(int_coord):
             if is_pressed:
                 if len(self.delayBuf) > 0:
@@ -247,6 +246,7 @@ class NanaKeyboard(KMKKeyboard):
             self.prev_layer = self.active_layers[0]
             self.key_time = -1
             self.color_led()
+            self.down_kana_mode()
             return
         # key_time が初期化なら終了
         if self.key_time < 0:
@@ -402,6 +402,10 @@ class NanaKeyboard(KMKKeyboard):
         self.prev_layer = 8 # LED表示変更
         if self.kanaon is False:
             self.kana_mode_sw(False)
+
+    def down_kana_mode(self):
+        if self.active_layers[0] == 0 and len(self.active_layers) > 2 and 1 in self.active_layers:
+            self.active_layers.remove(1)
 
 # アナログスティック
 class AnalogStick:
@@ -588,13 +592,6 @@ boost_sw.pull = digitalio.Pull.UP
 # -------------------------------------------------------------------
 # 2. カスタムキー
 # -------------------------------------------------------------------
-def _roya_on(key, kb, *args):
-    kb.oya_pressed(2)
-def _loya_on(key, kb, *args):
-    kb.oya_pressed(1)
-def _oya_off(key, kb, *args):
-    kb.oya_released()
-
 class JPkeys:
     def __init__(self):
         self.make_kana_keys()
@@ -615,6 +612,11 @@ class JPkeys:
 def queue_keys(key_list):
     for key in key_list:
         Nana.keyQueue.append(key)
+
+def _roya_on(key, kb, *args):
+    kb.oya_pressed(2)
+def _loya_on(key, kb, *args):
+    kb.oya_pressed(1)
 
 def _app1_on(*args, **kwargs):
     cc.send(0x0194)  # 0x0194: AL Local Machine Browser (マイコンピュータ / APP1)
@@ -675,6 +677,8 @@ Func_handlers = {
     'acal': _analog_calib,
     'maep': _bra_back,
     'atop': _bra_foward,
+    'roy': _roya_on,
+    'loy': _loya_on,
 }
 
 # Fucntion Keys
@@ -682,21 +686,11 @@ class FnKeys:
     def __init__(self):
         self.id = 'fnk'
         self.make_fnkeys()
-        self.make_oyakeys()
 
     def make_fnkeys(self):
         global FuncKeys, Func_handlers
         for fname, hndl in Func_handlers.items():
             key = make_key(names=self.id, on_press=hndl)
-            setattr(self, fname, key)
-    
-    def make_oyakeys(self):
-        oyahan = {
-            'roy': (_roya_on, _oya_off), 
-            'loy': (_loya_on, _oya_off),
-        }
-        for fname, (onhand, offhand) in oyahan.items():
-            key = make_key(names=self.id, on_press=onhand, on_release=offhand)
             setattr(self, fname, key)
 
 jp = JPkeys()

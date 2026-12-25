@@ -4,7 +4,6 @@
 import supervisor
 supervisor.runtime.autoreload = False
 import board
-import analogio
 import digitalio
 import microcontroller
 import usb_hid
@@ -15,7 +14,8 @@ from adafruit_hid.mouse import Mouse
 from adafruit_hid.consumer_control import ConsumerControl
 from adafruit_hid.consumer_control_code import ConsumerControlCode
 
-from kmk.extensions.RGB import RGB, AnimationModes
+from lib.yd2040rgb import RGB
+from lib.wheelandstick import Wheel, AnalogStick
 from kmk.extensions.lock_status import LockStatus
 from kmk.kmk_keyboard import KMKKeyboard
 from kmk.keys import KC, make_key
@@ -70,36 +70,6 @@ class KeyAgent():
             return self.akey
         return None
     
-# Wheel クラス
-class Wheel():
-    def __init__(self) -> None:
-        # --- wheel GPIO ピンの設定 (内部プルアップ) ---
-        self.arm = digitalio.DigitalInOut(board.GP18)
-        self.arm.direction = digitalio.Direction.INPUT
-        self.arm.pull = digitalio.Pull.UP
-        self.phase = digitalio.DigitalInOut(board.GP19)
-        self.phase.direction = digitalio.Direction.INPUT
-        self.phase.pull = digitalio.Pull.UP
-        self.prea = True
-
-    def is_rotate(self) -> int:
-        def _get_dir(cur):
-            if self.dir != cur:
-                if self.chg:
-                    self.dir = cur
-                else:
-                    self.chg = True
-            else:
-                self.chg = False
-            return
-        phs = self.phase.value
-        arm = self.arm.value
-        dirc = 0
-        if self.prea != arm:
-            dirc = -1 if arm == phs else 1
-            self.prea = arm
-        return dirc
-
 # Hookの為だけの継承クラス
 class NanaKeyboard(KMKKeyboard):
     def __init__(self) -> None:
@@ -109,7 +79,6 @@ class NanaKeyboard(KMKKeyboard):
         self.gc_exec = False
         self.stick_md = True
         self.lock_status = None
-        self.prev_color = None
         self.cycle_count = 0
         self.ime_mode = 0
         self.altkey = False
@@ -137,8 +106,8 @@ class NanaKeyboard(KMKKeyboard):
         self.rgb = RGB(
             pixel_pin=board.GP23,
             num_pixels=1,
-            val_limit=100,  # 明るさの上限 (0〜255) ※直視で眩しすぎないよう100程度に抑制
-            animation_mode=AnimationModes.STATIC,
+            #val_limit=100,  # 明るさの上限 (0〜255) ※直視で眩しすぎないよう100程度に抑制
+            #animation_mode=AnimationModes.STATIC,
         )
         self.kage = KeyAgent()
 
@@ -283,11 +252,9 @@ class NanaKeyboard(KMKKeyboard):
 
         # Power Save 判断
         if spend_time > 608:
-            self.rgb.set_rgb_fill((0,0,0))
-            self.rgb.show()
+            self.rgb.off()
             time.sleep(0.6)
-            self.rgb.set_rgb_fill(self.prev_color)
-            self.rgb.show()
+            self.rgb.set_rgb()
 
         # 処理間引き 4
         if self.cycle_count & 3 != 0:
@@ -344,38 +311,33 @@ class NanaKeyboard(KMKKeyboard):
 
     def color_led(self):
         # Layer及びOS情報をもとにLEDを設定
-        cur_rgb = [0,0,0]
         self.winled = 0
         cur_layer = self.active_layers[0] if self.active_layers else 0
         if cur_layer == 0:
             if self.os:
-                cur_rgb[1] = 8
+                self.rgb.next_value = [0,8,0]
             else:
-                cur_rgb[0] = 16
+                self.rgb.next_value = [16,0,0]
                 if self.lock_status.get_caps_lock():
                     self.winled = 1
                 if self.lock_status.get_scroll_lock():
                     self.winled += 2
         elif cur_layer in (4,5):
             if self.kanaon:
-                cur_rgb = [0,24,32]
+                self.rgb.next_value = [0,24,32]
             else:
-                cur_rgb = [0,0,0]
+                self.rgb.next_value = [0,0,0]
         elif cur_layer == 1:
-            cur_rgb = [32,24,32]
+            self.rgb.next_value = [32,24,32]
         elif cur_layer == 3:
-            cur_rgb = [32,24,0]
+            self.rgb.next_value = [32,24,0]
         elif cur_layer == 6:
-            cur_rgb = [32,0,32]
+            self.rgb.next_value = [32,0,32]
         else:
-            cur_rgb = [0,0,32]
+            self.rgb.next_value = [0,0,32]
         if not self.stick_md:
-            cur_rgb[2] += 48
-        target_color = tuple(cur_rgb)
-        if self.prev_color != target_color:
-            self.prev_color = target_color
-            self.rgb.set_rgb_fill(target_color)
-            self.rgb.show()
+            self.rgb.next_value[2] += 48
+        self.rgb.set_rgb()
 
     def OS_tggle(self):
         self.os = 0 if self.os else 1
@@ -405,119 +367,6 @@ class NanaKeyboard(KMKKeyboard):
     def down_kana_mode(self):
         if self.active_layers[0] == 0 and len(self.active_layers) > 2 and 1 in self.active_layers:
             self.active_layers.remove(1)
-
-# アナログスティック
-class AnalogStick:
-    def __init__(self):
-        # アナログスティック (GP26, GP27) 予備PIN GP28, GP29
-        self.stick_x = analogio.AnalogIn(board.GP26)
-        self.stick_y = analogio.AnalogIn(board.GP27)
-        self.init_parm()
-        self.error = self.init_diag()
-
-    def init_parm(self):
-        self.deadzone = [1800,1800]
-        self.asense = [1200,1200]
-        self.amid = [33700,33700]
-        self.amax = [12000,12000]
-        self.amin = [-14000,-14000]
-        self.move_cycle = 32
-
-    def init_diag(self):
-        self.error = False
-        moved, x, y = self.get_move_value()
-        return moved
-
-    def get_value(self):
-        x_val = self.amid[0] - self.stick_x.value
-        y_val = self.amid[1] - self.stick_y.value
-        return x_val, y_val
-
-    # アナログステック調整ルーチン
-    def analog_adjust(self):
-        def cal_maxmin(xy):
-            return int((self.amax[xy] - self.amid[xy] - self.deadzone[xy])/12), int((self.amid[xy] - self.amin[xy] - self.deadzone[xy])/12)
-        x_sense = cal_maxmin(0)
-        y_sense = cal_maxmin(1)
-        self.asense = [int((x_sense[0]+x_sense[1])/2), int((y_sense[0]+y_sense[1])/2)]
-        #print(f'ave sense: {self.asense}')
-
-    # Calibration
-    def analog_calibration(self):
-        Nana.blue_led.value = True # LED 操作
-        print(f'Max:{self.amax}, Min:{self.amin}')
-        time.sleep(0.5)
-        # 最小最大値のリセット
-        self.init_parm()
-        # 中心値の計測
-        ax = self.stick_x.value
-        ay = self.stick_y.value
-        cmax = [ ax, ay ]
-        cmin = [ ax, ay ]
-        for _ in range(64):
-            ax = self.stick_x.value
-            ay = self.stick_y.value
-            cmax[0] = ax if ax > cmax[0] else cmax[0]
-            cmax[1] = ay if ay > cmax[1] else cmax[1]
-            cmin[0] = ax if ax < cmin[0] else cmin[0]
-            cmin[1] = ay if ay < cmin[1] else cmin[1]
-            time.sleep(0.08)
-        x_bre = cmax[0] - cmin[0]
-        y_bre = cmax[1] - cmin[1]
-        self.amid = [int(x_bre/2 + cmin[0]), int(y_bre/2 + cmin[1])]
-        self.deadzone = [x_bre+1600, y_bre+1600]
-        print(f'cx max-min, cy max-min: {x_bre}, {y_bre}')
-        print(f'center, deadzone: {self.amid}, {self.deadzone}')
-        self.analog_adjust()
-        self.error = self.init_diag()
-        Nana.blue_led.value = False # LED 操作
-
-    # 最大最小値の更新
-    def analog_minmax(self, xval, yval):
-        if xval > self.amax[0]:
-            self.amax[0] = int((self.amax[0] + xval)/2)
-            self.analog_adjust()
-        elif xval < self.amin[0]:
-            self.amin[0] = int((self.amin[0] + xval)/2)
-            self.analog_adjust()
-        if yval > self.amax[1]:
-            self.amax[1] = int((self.amax[1] + yval)/2)
-            self.analog_adjust()
-        elif yval < self.amin[1]:
-            self.amin[1] = int((self.amin[1] + yval)/2)
-            self.analog_adjust()
-
-    def get_move_value(self):
-        def cal_value(cv, xy):
-            ccv = int((cv - (self.deadzone[xy] if cv > 0 else - self.deadzone[xy])) / self.asense[xy])
-            ccv = ccv - 1 if ccv >= 2 else (ccv + 1 if ccv <= -2 else ccv)
-            return ccv           
-
-        if self.error:
-            return False, 0, 0
-
-        xval, yval = self.get_value()
-        xx = 0
-        yy = 0
-        absx = abs( xval )
-        absy = abs( yval )
-        moved = False
-
-        if absx > self.deadzone[0]:
-            #print(f'absx:{absx} > {self.deadzone[0]}')
-            xx = cal_value( xval, 0 )
-        if absy > self.deadzone[1]:
-            #print(f'absx:{absy} > {self.deadzone[1]}')
-            yy = cal_value( yval, 1 )
-        if xx != 0 or yy != 0:
-            if Nana.cycle_count % (self.move_cycle >> 1) == 0:
-                if self.move_cycle >= 4:
-                    self.move_cycle -= 1
-                moved  = True
-                self.analog_minmax( xval, yval )
-        else:
-            self.move_cycle = 32
-        return moved, xx, yy
 
 # -------------------------------------------------------------------
 # 1. 基本設定
@@ -568,8 +417,8 @@ Nana.modules = [holdtap] + Nana.modules  # 先頭へ追加
 # OSからの要求 (Caps Lock / Num Lock等) を取得する拡張機能
 Nana.lock_status = LockStatus()
 Nana.extensions.append(Nana.lock_status)
-# RGB extentionの設定
-Nana.extensions.append(Nana.rgb)
+## RGB LEDの設定
+Nana.rgb._bootup()
 
 # マウスモジュールを有効化
 mouse_keys = MouseKeys()
@@ -577,11 +426,11 @@ Nana.modules.append(mouse_keys)
 mouse = Mouse(usb_hid.devices)
 cc = ConsumerControl(usb_hid.devices)  # 音量制御用
 
-ast = AnalogStick()
+ast = AnalogStick(Nana, board.GP26, board.GP27)
 is_dragging = False
 
 # ホイール (GP18, GP19)
-encoder = Wheel()
+encoder = Wheel(board.GP18, board.GP19)
 
 # --- Boost switch GPIO ピンの設定 (内部プルアップ) ---
 boost_sw = digitalio.DigitalInOut(board.GP15)
@@ -639,11 +488,13 @@ def _muhenkan_on(*args, **kwargs):
 def _full_copy_on(*args, **kwargs):
     queue_keys([KC.LCTL(KC.A), KC.LCTL(KC.C), KC.END]) # 全コピー
 def _sel_one_on(*args, **kwargs):
-        queue_keys([KC.HONE, KC.HOME, KC.RSFT(KC.DOWN)]) # 一行選択
+    queue_keys([KC.HONE, KC.HOME, KC.RSFT(KC.DOWN)]) # 一行選択
 def _del_fw_on(*args, **kwargs):
-    queue_keys([KC.RSFT(KC.HOME), KC.RSFT(KC.HOME), KC.DEL]) # 前方削除
+    if Nana.sftkey:
+        queue_keys([KC.RSFT(KC.HOME), KC.RSFT(KC.HOME), KC.DEL]) # 前方削除
 def _del_bk_on(*args, **kwargs):
-    queue_keys([KC.RSFT(KC.END), KC.DEL]) # 後方削除
+    if Nana.sftkey:
+        queue_keys([KC.RSFT(KC.END), KC.DEL]) # 後方削除
 def _dup_on(*args, **kwargs):
     queue_keys([KC.LCTL(KC.C), KC.LCTL(KC.V)])
 def _indent_on(*args, **kwargs):
@@ -723,7 +574,7 @@ Nana.kage.agent_info = {
     ((0,2,3,5), ((12, KC.COLN),)),
     ((2,3,5), ((10, KC.PLUS),(17, KC.EQL),(32, KC.COMM))),
     ((4,5,), ((44, KC.DQUO),(42, KC.TILD),(8, KC.PERC),(43, KC.ASTR),(9, KC.MINS))),
-    ((4,),((47, KC_CTLX),(54, KC_CTLX),(12, fn.delf),(5, fn.delb)))
+    ((4,),((47, KC_CTLX),(54, KC_CTLX)))
 }
 
 # -------------------------------------------------------------------
@@ -836,8 +687,8 @@ Nana.keymap = [
     
     # Layer 4: FnA kigo & Move
     [
-        KC.ESC, KC.RPRN,KC.LBRC,fn.sel1,KC.INS, KC.NO,  KC.NO,
-        KC_ICTL,KC.CIRC,KC.PLUS,fn.dup, KC.UP,  KC.NO,  KC.NO,
+        KC.ESC, KC.RPRN,KC.LBRC,fn.sel1,KC.INS, fn.delf,KC.NO,
+        KC_ICTL,KC.CIRC,KC.PLUS,fn.dup, KC.UP,  fn.delb,KC.NO,
         KC.LALT,KC.AT,  KC.UNDS,KC.NO,  KC.DOWN,KC.NO,  KC.TRNS,
         KC.NO,  KC.NO,  KC_FSFT,fn.roy, KC.NO,  KC.NO,  KC_FSFT,
         KC.NO,  KC.NO,  fn.loy, KC.TRNS,KC.TG(2),KC.NO, KC.SPC,

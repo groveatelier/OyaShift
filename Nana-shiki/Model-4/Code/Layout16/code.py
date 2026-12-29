@@ -9,7 +9,7 @@ import microcontroller
 import usb_hid
 import time
 import gc
-
+ 
 from adafruit_hid.mouse import Mouse
 
 from nana.yd2040rgb import RGB
@@ -74,7 +74,6 @@ class NanaKeyboard(KMKKeyboard):
         index = self.pre_process.index(module) + 0 if reprocess else 1
         ksf = KeyBufferFrame(key,is_pressed,int_coord,index)
         self._resume_buffer.append(ksf)
-        print(f'rpk {self._resume_buffer}')
 
     def during_bootup(self) -> None:
         for idx, module in enumerate(self.bootups):
@@ -113,7 +112,6 @@ class NanaKeyboard(KMKKeyboard):
         pass
 
     def pre_process_key(self, key, is_pressed, int_coord, index = 0):
-        print(f'ppk {key}, {is_pressed}, {int_coord}, {index}')
         for module in self.pre_process[index:]:
             try:
                 key = module.process_key(self, key, is_pressed, int_coord)
@@ -328,7 +326,7 @@ Nana.rgb._bootup()
 mouse = Mouse(usb_hid.devices)
 
 # 親指シフトモジュールを追加
-oyayubi = OyaAgent(comi, ((30,24),(KC.LSFT,KC.RSFT),KC.LM(0, KC.RSFT)), ((23,31),(KC.LM(0, KC.LCTL),KC.LM(0, KC.RCTL))))
+oyayubi = OyaAgent(comi)
 Nana.pre_process = [oyayubi] + Nana.pre_process # 先頭へ追加
 Nana.after_hid.append(oyayubi)
 Nana.oyayubi = oyayubi
@@ -452,9 +450,9 @@ Nana.kana_on = [KC.LANG1, KC.HENK]
 Nana.kana_off = [KC.LANG2, KC.MHEN]
 
 oyayubi.agent_info = { 
-    ((0,2,3,5), ((12, KC.COLN),)),
+    ((0,1,2,3,5), ((54, KC.COLN),(12, KC.RPRN))),
     ((2,3,5), ((10, KC.PLUS),(17, KC.EQL),(32, KC.COMM))),
-    ((4,5,), ((44, KC.DQUO),(42, KC.TILD),(8, KC.PERC),(43, KC.ASTR),(9, KC.MINS))),
+    ((4,5), ((44, KC.DQUO),(42, KC.TILD),(8, KC.PERC),(43, KC.ASTR),(9, KC.MINS),(36, KC.RPRN))),
     ((4,),((47, KC_CTLX),(54, KC_CTLX)))
 }
 oyayubi.sft_key = ((30,24),(KC.LSFT,KC.RSFT),KC.LM(0, KC.RSFT))
@@ -523,13 +521,13 @@ Nana.keymap = [
     # Layer 0: Base Layer
     [
         KC.ESC, KC.W,   KC.R,  KC.Y,  KC.I,   KC.P,   KC.NO,
-        KC.TAB, KC.S,   KC.F,  KC.H,  KC.K,   KC.SCLN,KC.NO,
+        KC.TAB, KC.S,   KC.F,  KC.H,  KC.K,   KC.LPRN,KC.NO,
         KC_LBAL,KC.X,   KC.V,  KC.N,  KC.COMM,KC.SLSH,KC.MB_MMB,
         KC.NO,  KC.LWIN,KC_FNB,fn.roy,KC.BWBK,KC.NO,  KC.SPC,
         KC.NO,  KC.BWFD,fn.loy,KC_FNA,KC_FNC, KC.NO,  KC_SFT3,
         KC.Z,   KC.C,   KC.B,  KC.M,  KC.DOT, KC.RALT,KC.MB_LMB,
         KC.A,   KC.D,   KC.G,  KC.J,  KC.L,   KC.ENT, KC.MB_RMB,
-        KC.Q,   KC.E,   KC.T,  KC.U,  KC.O,   KC.JYEN,fn.stck,
+        KC.Q,   KC.E,   KC.T,  KC.U,  KC.O,   KC.SCLN,fn.stck,
     ],
 
     # Layer 1: 日本語 Base Layer
@@ -541,7 +539,7 @@ Nana.keymap = [
         KC.NO,  KC.BWFD,fn.loy,KC_FNA,KC_FNC, KC.NO,  KC_SFT3,
         jp.a2,  jp.a4,  jp.a6, jp.a8, jp.aa,  KC.NO,  KC.TRNS,
         jp.b2,  jp.b4,  jp.b6, jp.b8, jp.ba,  KC.ENT, KC.TRNS,
-        jp.c2,  jp.c4,  jp.c6, jp.c8, jp.ca,  KC.JYEN,KC.TRNS,
+        jp.c2,  jp.c4,  jp.c6, jp.c8, jp.ca,  KC.SCLN,KC.TRNS,
     ],
 
     # Layer 2: Num Lock
@@ -570,26 +568,26 @@ Nana.keymap = [
     
     # Layer 4: FnA kigo & Move
     [
-        KC.ESC, KC.RPRN,KC.LBRC,fn.sel1,KC.INS, fn.delf,KC.NO,
+        KC.ESC, KC.AT,  KC.LBRC,fn.sel1,KC.INS, fn.delf,KC.NO,
         KC_ICTL,KC.CIRC,KC.PLUS,fn.dup, KC.UP,  fn.delb,KC.NO,
-        KC.LALT,KC.AT,  KC.UNDS,KC.NO,  KC.DOWN,KC.NO,  KC.TRNS,
+        KC.LALT,KC.JYEN,KC.UNDS,KC.NO,  KC.DOWN,KC.NO,  KC.TRNS,
         KC.NO,  KC.NO,  KC_FSFT,fn.roy, KC.NO,  KC.NO,  KC_FSFT,
         KC.NO,  KC.NO,  fn.loy, KC.TRNS,KC.TG(2),KC.NO, KC.SPC,
-        KC.RO,  KC.EXLM,KC.EQL, KC.LEFT,KC.RGHT,KC_RCT0,KC.TRNS,
+        KC.RO,  KC.LPRN,KC.EQL, KC.LEFT,KC.RGHT,KC_RCT0,KC.TRNS,
         KC.GRV, KC.AMPR,KC.QUOT,KC.END, KC.PGDN,KC.DEL, KC.TRNS,
-        KC.LPRN,KC.HASH,KC.RBRC,KC.HOME,KC.PGUP,KC.BKSP,KC.TRNS,
+        KC.EXLM,KC.HASH,KC.RBRC,KC.HOME,KC.PGUP,KC.BKSP,KC.TRNS,
     ],
 
     # Layer 5: RfB Num & kigo
     [
-        KC_CTLZ,KC.RPRN,KC.LBRC,KC.ASTR,KC.N8, KC.NO,  KC.NO,
-        KC_LCT0,KC.CIRC,KC.PLUS,KC.MINS,KC.N5, KC.SCLN,KC.NO,
-        KC_FSFT,KC.AT,  KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
+        KC_CTLZ,KC.AT,  KC.LBRC,KC.ASTR,KC.N8, KC.NO,  KC.NO,
+        KC_ICTL,KC.CIRC,KC.PLUS,KC.MINS,KC.N5, KC.LPRN,KC.NO,
+        KC_FSFT,KC.JYEN,KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
         KC.NO,  KC_CAPS,KC.TRNS,fn.roy, KC.NO, KC.NO,  KC.SPC,
         KC.NO,  KC.NO,  fn.loy, KC_FSFT,KC.DOT,KC.NO,  KC_FSFT,
-        KC.RO,  KC.EXLM,KC.EQL, KC.N1,  KC.N3, KC.RALT,KC.TRNS,
+        KC.RO,  KC.LPRN,KC.EQL, KC.N1,  KC.N3, KC.RALT,KC.TRNS,
         KC.GRV, KC.AMPR,KC.QUOT,KC.N4,  KC.N6, KC_SENT,KC.TRNS,
-        KC.LPRN,KC.HASH,KC.RBRC,KC.N7,  KC.N9, KC.NO,  KC.TRNS,
+        KC.EXLM,KC.HASH,KC.RBRC,KC.N7,  KC.N9, KC.NO,  KC.TRNS,
     ],
 
     # Layer 6: RfC Layer

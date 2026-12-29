@@ -57,11 +57,9 @@ class OyaAgent():
     
     def oya_shift_timeout(self, index):
         self.ok_status[1] = None
-        print(f'texe {self.ok_status}')
 
     # 親指キー操作確認
     def oya_operate(self, keyb, key, is_press, int_coord):
-        print(f'oo {self.ok_status}')
         if int_coord in self.sft_key[0]:    # 親指シフトキー
             index = 0 if int_coord == self.sft_key[0][0] else 1
             self.comi.sftkey = True if is_press else False
@@ -71,17 +69,14 @@ class OyaAgent():
                     keyb.cancel_timeout(self.kana_tm)
                     self.kana_tm = None
                     self.push_kana9()
-                    print(f'ooe1 {self.ok_status} {self.comi.keyin7}')
                     return True
                 sft_cand = self.sft_key[1][index]
-                print(f'oo press {self.ok_status == [-1,None]}')
                 if self.ok_status == [-1, None]: # 新規親キー
                     timerkey = keyb.set_timeout( 300, lambda: self.oya_shift_timeout(index) )
                     self.ok_status = [index, timerkey]
                     self.agentBuf.append([sft_cand,int_coord])
                 elif self.ok_status[1] is not None: # 時間内に再度の親キー
                     keyb.cancel_timeout(self.ok_status[1]) 
-                    print(f'oo 2nd timer cancel {self.ok_status[1]}')
                     self.ok_status[1] = None
                     if index == 0:
                         self.ime_mode = 2   # IME off
@@ -92,13 +87,10 @@ class OyaAgent():
                         keyb.resume_process_key(self, self.sft_key[2], is_press, None)
                         self.sftsend += 1
                         self.ok_status[0] = index
-                        print(f'ooe4 {self.ok_status} {self.comi.keyin7}')
                         return True
 
                     self.ok_status[0] = index
                     self.agentBuf.append([sft_cand,int_coord])
-                    print(f'oo ab {self.agentBuf}')
-                    print(f'ooe2 {self.ok_status} {self.comi.keyin7}')
             else:
                 self.comi.keyin7[0] = 0    # 親shift release
                 if index == self.ok_status[0]:  # 押されたキーが同じなら消しておく
@@ -109,12 +101,10 @@ class OyaAgent():
                     self.sftsend -= 1
                 if len(self.agentBuf) > 0:
                     self.agentBuf.pop(0)
-            print(f'ooe3 {self.ok_status} {self.comi.keyin7} {self.agentBuf}')
             return True
         else:
             if int_coord in self.handak_coord:
               self.altkey = True if is_press else False # 半濁音フラグ
-        print(f'ooe {self.ok_status} {self.comi.keyin7}')
         return False
 
     # FnA/B キー操作確認
@@ -130,14 +120,12 @@ class OyaAgent():
                 self.agentBuf = []
                 self.comi.keyin7[0] = 0
                 self.slidctl += 1
-                print(f'fnope2 {keyb}')
                 keyb.resume_process_key(self, slid_ctl, is_press, None)    # CTL0
                 ctl_drift = True
             elif not is_press and self.slidctl > 0:
                 # Ctl流し終了
                 slid_ctl = self.fn_key[1][fninx]
                 self.slidctl -= 1
-                print(f'fnope1 {keyb}')
                 keyb.resume_process_key(self, slid_ctl, is_press, None)
                 ctl_drift = True
         return ctl_drift                
@@ -147,7 +135,6 @@ class OyaAgent():
         if hasattr(key, 'jp'):    # かなキー判断
             if self.kana_tm is not None:
                 keyb.cancel_timeout(self.kana_tm)   # clear Timer
-                print(f'ko1 {self.kana_tm}') 
                 self.kana_tm = None
             if is_press:
                 if self.comi.keyin7[1] is None: # 1st key
@@ -162,7 +149,6 @@ class OyaAgent():
         return False
 
     def push_kana9(self):
-        print(f'pk9 {self.comi.keyin7}')
         if self.comi.keyin7[1] is None:
             return
         moji = self.comi.keyin7[1][self.comi.keyin7[0]]
@@ -192,10 +178,8 @@ class OyaAgent():
                 return None
 
             if is_pressed:
-                print(f'press {self.agentBuf}')
                 if len(self.agentBuf) > 0:
                     agent = self.search_free(self.comi.layer_num, int_coord)
-                    print(f'agent {agent}')
                     if agent is not None:
                         key = agent # 置き換え
                     else:

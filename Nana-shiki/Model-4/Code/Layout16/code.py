@@ -141,7 +141,7 @@ class NanaKeyboard(KMKKeyboard):
             self.comi.layer_num = self.active_layers[0]
             self.key_time = -1
             self.color_led()
-            self.down_kana_mode()
+            #self.down_kana_mode()
             return
         # key_time が初期化なら終了
         if self.key_time < 0:

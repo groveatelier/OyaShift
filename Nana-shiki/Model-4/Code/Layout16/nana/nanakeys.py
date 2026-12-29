@@ -1,6 +1,17 @@
-'''Adds Nana-shiki keys'''
+# 2026/12/29
+'''Adds Nana-shiki keys''' 
 
 from kmk.keys import KeyboardKey, ConsumerKey, MouseKey, KC, make_key
+
+# かな情報
+kanainfo = [
+    ['c2','.DOT','xa','.QUES'],['c3','ka','e','ga'],['c4','ta','ri','da'],['c5','ko','xya','go'],['c6','sa','re','za'],
+    ['c7','ra','pa','yo'],['c8','ti','di','ni'],['c9','ku','gu','ru'],['ca','tu','du','ma'],['cb','.COMM','pi','xe'],
+    ['b2','u','wo','vu'],['b3','si','a','zi'],['b4','te','na','de'],['b5','ke','xyu','ge'],['b6','se','mo','ze'],
+    ['b7','ha','ba','mi'],['b8','to','do','o'],['b9','ki','gi','no'],['ba','i','po','xyo'],['bb','nn','.LABK','xtu'],
+    ['a2','.DOT','xu','kigou'],['a3','hi','.MINS','bi'],['a4','su','ro','zu'],['a5','hu','ya','bu'],['a6','he','xi','be'],
+    ['a7','me','pu','nu'],['a8','so','zo','yu'],['a9','ne','pe','mu'],['aa','ho','bo','wa'],['ab','.SLSH','.RABK','xo'],
+]
 
 class NanaKeys():
     def __init__(self):
@@ -69,3 +80,22 @@ class NanaKeys():
         KC.RABK = KC.LSFT(KC.DOT)  # >
         KC.QUES = KC.LSFT(KC.SLSH)  # ?
         KC.UNDS = KC.LSFT(KC.INT1)  # _
+
+
+class JPkeys:
+    def __init__(self, agent):
+        self.agent = agent
+        self.make_kana_keys()
+
+    def jp_press(self, key, kb, *args):
+        if kb.comi.keyin7[1] is not None:
+            kb.comi.keyin7[0] = 0
+            kb.comi.push_kana9()
+        kb.comi.keyin7[1] = key.jp
+
+    def make_kana_keys(self):
+        global kanainfo
+        for akey in kanainfo:
+            key = make_key(names='jp0', on_press=self.jp_press)
+            key.jp = akey[1:]
+            setattr(self, akey[0], key)

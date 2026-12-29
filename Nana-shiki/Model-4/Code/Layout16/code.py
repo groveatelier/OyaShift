@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式四型 (KMK_Firmware) 2026/12/26 [Layout16] quietgrobeatelier
+# 七式四型 (KMK_Firmware) 2026/12/29 [Layout16] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -17,12 +17,12 @@ from nana.wheelandstick import Wheel, AnalogStick
 from nana.lock_status7 import LockStatus
 from kmk.kmk_keyboard import KMKKeyboard
 from kmk.keys import KC, make_key
-from nana.nanakeys import NanaKeys
+from nana.nanakeys import NanaKeys, JPkeys
 from kmk.modules import Module
 from kmk.scanners import DiodeOrientation
-from kmk.modules.layers import Layers
-from kmk.modules.holdtap import HoldTap
-from nana.oyaagent import JPkeys, OyaAgent
+from nana.layer7 import HTLayers
+from nana.oyaagent import CommonInfo, OyaAgent
+from collections import namedtuple
 from kmk.utils import Debug
 
 debug = Debug('Nana-shiki')
@@ -33,29 +33,25 @@ def debug_error(module, message: str, error: Exception):
             message, ': ', error.__class__.__name__, ': ', error, name=module.__module__
         )
 
+KeyBufferFrame = namedtuple(
+    'KeyBufferFrame', ('key', 'is_pressed', 'int_coord', 'index')
+)
+
 # Hookの為だけの継承クラス
 class NanaKeyboard(KMKKeyboard):
-    def __init__(self) -> None:
+    def __init__(self, comi) -> None:
         super().__init__()
+        self.comi = comi
         self.key_time = -1
-        self.prev_layer = 8
-        self.gc_exec = False
         self.stick_md = True
         self.lock_status = None
         self.cycle_count = 0
-        self.spend_time = 0
         self.oyayubi = None
-        #self.ime_mode = 0
-        #self.altkey = False
-        #self.sftkey = False
-        #self.sfthold = False
-        #self.delayBuf = []
-        #self.keyQueue = []
-        #self.senkokey = [0,None]
         self.winled = 0
         self.kanaon = True
         self.kana_on = None
         self.kana_off = None
+        self.spend_time = 0
         # --- GPIO OS切り替えピンの設定 (内部プルアップ) ---
         self.os_switch = digitalio.DigitalInOut(board.GP16)
         self.os_switch.direction = digitalio.Direction.INPUT
@@ -69,22 +65,17 @@ class NanaKeyboard(KMKKeyboard):
         self.blue_led.value = False  # 初期状態は消灯
         # YD-RP2040 オンボードRGB LEDの設定 (GP23)
         self.rgb = RGB(pixel_pin=board.GP23, num_pixels=1)
-        #self.kage = KeyAgent()
 
         self.bootups = []
         self.after_hid = []
         self.pre_process = []
 
-    def post_pre_process(self, key, is_pressed, int_coord):
-        for module in self.pre_process:
-            try:
-                key = module.pre_process_key(self, key, is_pressed, int_coord)
-                if key is None:
-                    break
-            except Exception as err:
-                debug_error(module, 'post_pre_process', err)
-        return key
-    
+    def resume_process_key(self, module, key, is_pressed, int_coord = None, reprocess = False):
+        index = self.pre_process.index(module) + 0 if reprocess else 1
+        ksf = KeyBufferFrame(key,is_pressed,int_coord,index)
+        self._resume_buffer.append(ksf)
+        print(f'rpk {self._resume_buffer}')
+
     def during_bootup(self) -> None:
         for idx, module in enumerate(self.bootups):
             try:
@@ -95,6 +86,7 @@ class NanaKeyboard(KMKKeyboard):
         if debug.enabled:
             debug('modules=', [_.__class__.__name__ for _ in self.modules])
             debug('boot_ups=', [_.__class__.__name__ for _ in self.bootups])
+            debug('pre_process=', [_.__class__.__name__ for _ in self.pre_process])
             debug('after_hid=', [_.__class__.__name__ for _ in self.after_hid])
 
     def after_hid_send(self) -> None:
@@ -120,17 +112,23 @@ class NanaKeyboard(KMKKeyboard):
     def on_powersave_disable(self):
         pass
 
-    def process_key(
-        self, key: Key, is_pressed: bool, int_coord: Optional[int] = None
-    ) -> None:
-        key = self.post_pre_process(key, is_pressed, int_coord)
+    def pre_process_key(self, key, is_pressed, int_coord, index = 0):
+        print(f'ppk {key}, {is_pressed}, {int_coord}, {index}')
+        for module in self.pre_process[index:]:
+            try:
+                key = module.process_key(self, key, is_pressed, int_coord)
+                if key is None:
+                    break
+            except Exception as err:
+                debug_error(module, 'process_key', err)
+        if int_coord is not None:
+            if is_pressed:
+                self._coordkeys_pressed[int_coord] = key
+            if debug.enabled:
+                debug('coordkeys=', is_pressed, self._coordkeys_pressed)
         self.key_time = -1
-        if key is None:
-            return key
-        return super().process_key(key, is_pressed, int_coord)
-
-    def reprocess_key(self, key, int_coord):
-        return super().process_key(key, True, int_coord)
+        if key:
+            self.process_key(key, is_pressed, int_coord)
 
     def key_idle_check(self):
         self.cycle_count += 1
@@ -141,8 +139,8 @@ class NanaKeyboard(KMKKeyboard):
             self.OS_tggle()
             return
         # Layer が異なるなら、RGB LED処理へ
-        if self.active_layers[0] != self.prev_layer:
-            self.prev_layer = self.active_layers[0]
+        if self.active_layers[0] != self.comi.layer_num:
+            self.comi.layer_num = self.active_layers[0]
             self.key_time = -1
             self.color_led()
             self.down_kana_mode()
@@ -184,19 +182,19 @@ class NanaKeyboard(KMKKeyboard):
             return
 
         # GC 実施要か判断
-        if self.gc_exec is False and self.spend_time > 1:
+        if self.comi.gc_exec is False and self.spend_time > 1:
             self.blue_led.value = True
             # 時間経過した時の処理
             mem_before = gc.mem_free()
             gc.collect()
             mem_after = gc.mem_free()
             print(f"[GC] {mem_before} -> {mem_after}")
-            self.gc_exec = True  # GC実施フラグ
+            self.comi.gc_exec = True  # GC実施フラグ
             self.blue_led.value = False
             return
 
         # Layer 固着判断
-        if self.spend_time > 16 and self.prev_layer > 2:
+        if self.spend_time > 16 and self.comi.layer_num > 2:
             self.blue_led.value = True
             self.release_stack()
             self.blue_led.value = False
@@ -216,6 +214,10 @@ class NanaKeyboard(KMKKeyboard):
                 module.key_states.clear()
         # レイヤーを基本（0番）に強制リセット
         self.active_layers = [0]
+        self.tap_key(KC.LSFT)
+        self.tap_key(KC.RSFT)
+        self.tap_key(KC.RCTL)
+        self.tap_key(KC.LCTL)
 
     def color_led(self):
         # Layer及びOS情報をもとにLEDを設定
@@ -268,7 +270,7 @@ class NanaKeyboard(KMKKeyboard):
 
     def toggle_kana_enable(self):
         self.kanaon = not self.kanaon
-        self.prev_layer = 8 # LED表示変更
+        self.comi.layer_num = 8 # LED表示変更
         if self.kanaon is False:
             self.kana_mode_sw(False)
 
@@ -279,8 +281,11 @@ class NanaKeyboard(KMKKeyboard):
 # -------------------------------------------------------------------
 # 1. 基本設定
 # -------------------------------------------------------------------
+# データ受け渡しクラス
+comi = CommonInfo()
+
 # キーボード本体のインスタンス化
-Nana = NanaKeyboard()
+Nana = NanaKeyboard(comi)
 
 # 行（Rows）ピンの指定: Pin0 〜 Pin7
 Nana.row_pins = (
@@ -308,12 +313,8 @@ Nana.col_pins = (
 Nana.diode_orientation = DiodeOrientation.COL2ROW
 
 # レイヤーモジュールの有効化
-layers_ext = Layers()
-Nana.modules.append(layers_ext)
-
-# HoldTap を先頭に追加(時間監視処理優先の為)
-holdtap = HoldTap()
-Nana.modules = [holdtap] + Nana.modules  # 先頭へ追加
+layers = HTLayers()
+Nana.pre_process.append(layers)
 
 # OSからの要求 (Caps Lock / Num Lock等) を取得する拡張機能
 Nana.lock_status = LockStatus()
@@ -327,8 +328,8 @@ Nana.rgb._bootup()
 mouse = Mouse(usb_hid.devices)
 
 # 親指シフトモジュールを追加
-oyayubi = OyaAgent(Nana, ((30,24),(KC.LSFT,KC.RSFT)))
-Nana.pre_process.append(oyayubi)
+oyayubi = OyaAgent(comi, ((30,24),(KC.LSFT,KC.RSFT),KC.LM(0, KC.RSFT)), ((23,31),(KC.LM(0, KC.LCTL),KC.LM(0, KC.RCTL))))
+Nana.pre_process = [oyayubi] + Nana.pre_process # 先頭へ追加
 Nana.after_hid.append(oyayubi)
 Nana.oyayubi = oyayubi
 
@@ -377,10 +378,10 @@ def _full_past_on(*args, **kwargs):
 def _sel_one_on(*args, **kwargs):
     queue_keys([KC.HONE, KC.HOME, KC.RSFT(KC.DOWN)]) # 一行選択
 def _del_fw_on(*args, **kwargs):
-    if Nana.sftkey:
+    if Nana.comi.sftkey:
         queue_keys([KC.RSFT(KC.HOME), KC.RSFT(KC.HOME), KC.DEL]) # 前方削除
 def _del_bk_on(*args, **kwargs):
-    if Nana.sftkey:
+    if Nana.comi.sftkey:
         queue_keys([KC.RSFT(KC.END), KC.DEL]) # 後方削除
 def _dup_on(*args, **kwargs):
     queue_keys([KC.LCTL(KC.C), KC.LCTL(KC.V)])
@@ -439,13 +440,13 @@ KC_LCT0 = KC.LM(0, KC.LCTL)
 KC_RCT0 = KC.LM(0, KC.RCTL)
 KC_FWIN = KC.LM(0, KC.LWIN)
 KC_FNA = KC.MO(4)
-KC_FNB = KC.LT(5, KC.SPC, tap_time=220)
+KC_FNB = KC.HT(KC.SPC, KC.MO(5))
 KC_FNC = KC.MO(6)
-KC_SFT3 = KC.LT(3, KC.SPC, tap_time=220)
+KC_SFT3 = KC.HT(KC.SPC, KC.MO(3))
 
-KC_ICTL = KC.HT(fn.indt, KC_LCT0, tap_time=220)
-KC_LBAL = KC.HT(KC.MB_LMB, KC.LALT, tap_time=220)
-KC_LBNO = KC.HT(KC.MB_LMB, KC.NO, tap_time=220)
+KC_ICTL = KC.HT(fn.indt, KC_LCT0)
+KC_LBAL = KC.HT(KC.MB_LMB, KC.LALT)
+KC_LBNO = KC.HT(KC.MB_LMB, KC.NO )
 
 Nana.kana_on = [KC.LANG1, KC.HENK]
 Nana.kana_off = [KC.LANG2, KC.MHEN]
@@ -456,6 +457,8 @@ oyayubi.agent_info = {
     ((4,5,), ((44, KC.DQUO),(42, KC.TILD),(8, KC.PERC),(43, KC.ASTR),(9, KC.MINS))),
     ((4,),((47, KC_CTLX),(54, KC_CTLX)))
 }
+oyayubi.sft_key = ((30,24),(KC.LSFT,KC.RSFT),KC.LM(0, KC.RSFT))
+oyayubi.fn_key = ((23,31),(KC.LM(0, KC.LCTL),KC.LM(0, KC.RCTL)))
 
 # -------------------------------------------------------------------
 # 4. 高速入力処理ループ

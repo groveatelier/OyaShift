@@ -4,6 +4,9 @@ import digitalio
 import microcontroller
 import time
 
+#from kmk.utils import Debug
+#debug = Debug(__name__)
+
 class RGB():
     def __init__(
         self,
@@ -106,12 +109,18 @@ class RGB():
         self.keyb.set_timeout(timer, lambda: self.blue_sequence())
 
     def set_interval(self, task_queue):
-        self.interval_mode = task_queue
-        task_queue.append(self)
+        if self not in task_queue:
+            self.interval_mode = task_queue
+            task_queue.append(self)
+        #if debug.enabled:
+        #    debug('start:', self.interval_mode)
 
     def process_key(self, keyb, key, is_pressed, int_coord):
         if int_coord is not None and self.interval_mode is not None:
             self.interval_mode.remove(self)
+        #    if debug.enabled:
+        #        debug('stop:', self.interval_mode)
+
             self.interval_mode = None
         return key
 

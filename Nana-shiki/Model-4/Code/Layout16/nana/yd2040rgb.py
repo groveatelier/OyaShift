@@ -118,4 +118,4 @@ class RGB():
     def after_hid_send(self, keyb):
         self.off()
         time.sleep(0.6)
-        self.set_rgb()
+        self.set_rgb() 

@@ -153,14 +153,13 @@ class NanaKeyboard(KMKKeyboard):
             self.rgb.set_interval(self.engage)
     
         # GC 実施要か判断
-        if self.comi.gc_exec is False and self.spend_time >= 1:
+        if self.spend_time == 1:
             self.rgb.blue.value = True
             # 時間経過した時の処理
             mem_before = gc.mem_free()
             gc.collect()
             mem_after = gc.mem_free()
             print(f"[GC] {mem_before} -> {mem_after}")
-            self.comi.gc_exec = True  # GC実施フラグ
             self.rgb.blue.value = False
             return
 
@@ -254,8 +253,8 @@ Nana.col_pins = (
 Nana.diode_orientation = DiodeOrientation.COL2ROW
 
 # レイヤーモジュールの有効化
-layers = HTLayers()
-Nana.pre_process.append(layers)
+Nana.comi.layers = HTLayers()
+Nana.pre_process.append(Nana.comi.layers)
 
 # OSからの要求 (Caps Lock / Num Lock等) を取得する拡張機能
 Nana.lock_status = LockStatus()

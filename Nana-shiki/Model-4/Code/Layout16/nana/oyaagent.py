@@ -1,14 +1,15 @@
-# OyaAgent 2026/12/29
+# OyaAgent 2026/12/30
 
 from kmk.keys import KC
 from nana.nanakeys import JPkeys
+from nana.layer7 import HTLayers
 
 class CommonInfo:
     def __init__(self):
-        self.gc_exec = False
         self.layer_num = 128
         self.keyin7 = [0, None]
         self.sftkey = False
+        self.layers = None
 
 # OyaAgent クラス
 class OyaAgent():
@@ -99,6 +100,8 @@ class OyaAgent():
                     # Shift pressed を送付済なら release を送付
                     keyb.resume_process_key(self, self.sft_key[1][index], is_press, None)
                     self.sftsend -= 1
+                    if self.comi.layer_num == 0:    # 0なら削除トライ
+                        self.comi.layers.deactivate_layer(keyb,0)
                 if len(self.agentBuf) > 0:
                     self.agentBuf.pop(0)
             return True
@@ -112,7 +115,7 @@ class OyaAgent():
         ctl_drift = False
         if int_coord in self.fn_key[0]:
             fninx = 0 if int_coord == self.fn_key[0][0] else 1
-            if self.ok_status[1] is not None and is_press:
+            if self.ok_status[1] is not None and is_press and fninx == self.ok_status[0]:
                 # Ctl流し確定 
                 keyb.cancel_timeout( self.ok_status[1] )
                 self.ok_status[1] = None
@@ -193,7 +196,6 @@ class OyaAgent():
                 agent = self.search_busy(int_coord)
                 if agent is not None:
                     key = agent
-                self.comi.gc_exec = False
         return key
 
     # Shift 後の本命キー吐き出し

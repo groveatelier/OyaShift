@@ -149,7 +149,7 @@ class NanaKeyboard(KMKKeyboard):
 
         # 経過時間を算出
         self.spend_time += 1
-        if self.spend_time > 480:
+        if self.spend_time > 160:
             self.rgb.set_interval(self.engage)
     
         # GC 実施要か判断

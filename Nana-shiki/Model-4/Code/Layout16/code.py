@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式四型 (KMK_Firmware) 2026/12/29 [Layout16] quietgrobeatelier
+# 七式四型 (KMK_Firmware) 2026/12/30 [Layout16] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -450,10 +450,10 @@ Nana.kana_on = [KC.LANG1, KC.HENK]
 Nana.kana_off = [KC.LANG2, KC.MHEN]
 
 oyayubi.agent_info = { 
-    ((0,1,2,3,5), ((54, KC.COLN),(12, KC.RPRN))),
+    ((0,1,2,3,5), ((54, KC.SCLN),(12, KC.RPRN))),
     ((2,3,5), ((10, KC.PLUS),(17, KC.EQL),(32, KC.COMM))),
     ((4,5), ((44, KC.DQUO),(42, KC.TILD),(8, KC.PERC),(43, KC.ASTR),(9, KC.MINS),(36, KC.RPRN))),
-    ((4,),((47, KC_CTLX),(54, KC_CTLX)))
+    ((4,),((47, KC_CTLX),(54, KC_CTLX),(53, KC.INS)))
 }
 oyayubi.sft_key = ((30,24),(KC.LSFT,KC.RSFT),KC.LM(0, KC.RSFT))
 oyayubi.fn_key = ((23,31),(KC.LM(0, KC.LCTL),KC.LM(0, KC.RCTL)))
@@ -527,7 +527,7 @@ Nana.keymap = [
         KC.NO,  KC.BWFD,fn.loy,KC_FNA,KC_FNC, KC.NO,  KC_SFT3,
         KC.Z,   KC.C,   KC.B,  KC.M,  KC.DOT, KC.RALT,KC.MB_LMB,
         KC.A,   KC.D,   KC.G,  KC.J,  KC.L,   KC.ENT, KC.MB_RMB,
-        KC.Q,   KC.E,   KC.T,  KC.U,  KC.O,   KC.SCLN,fn.stck,
+        KC.Q,   KC.E,   KC.T,  KC.U,  KC.O,   KC.COLN,fn.stck,
     ],
 
     # Layer 1: 日本語 Base Layer
@@ -539,7 +539,7 @@ Nana.keymap = [
         KC.NO,  KC.BWFD,fn.loy,KC_FNA,KC_FNC, KC.NO,  KC_SFT3,
         jp.a2,  jp.a4,  jp.a6, jp.a8, jp.aa,  KC.NO,  KC.TRNS,
         jp.b2,  jp.b4,  jp.b6, jp.b8, jp.ba,  KC.ENT, KC.TRNS,
-        jp.c2,  jp.c4,  jp.c6, jp.c8, jp.ca,  KC.SCLN,KC.TRNS,
+        jp.c2,  jp.c4,  jp.c6, jp.c8, jp.ca,  KC.COLN,KC.TRNS,
     ],
 
     # Layer 2: Num Lock
@@ -568,14 +568,14 @@ Nana.keymap = [
     
     # Layer 4: FnA kigo & Move
     [
-        KC.ESC, KC.AT,  KC.LBRC,fn.sel1,KC.INS, fn.delf,KC.NO,
-        KC_ICTL,KC.CIRC,KC.PLUS,fn.dup, KC.UP,  fn.delb,KC.NO,
-        KC.LALT,KC.JYEN,KC.UNDS,KC.NO,  KC.DOWN,KC.NO,  KC.TRNS,
+        KC.ESC, KC.AT,  KC.LBRC,fn.sel1,KC.PGDN,fn.delf,KC.NO,
+        KC_ICTL,KC.CIRC,KC.PLUS,fn.dup, KC.END, fn.delb,KC.NO,
+        KC.LALT,KC.JYEN,KC.UNDS,KC.NO,  KC.LEFT,KC.RGHT,KC.TRNS,
         KC.NO,  KC.NO,  KC_FSFT,fn.roy, KC.NO,  KC.NO,  KC_FSFT,
         KC.NO,  KC.NO,  fn.loy, KC.TRNS,KC.TG(2),KC.NO, KC.SPC,
-        KC.RO,  KC.LPRN,KC.EQL, KC.LEFT,KC.RGHT,KC_RCT0,KC.TRNS,
-        KC.GRV, KC.AMPR,KC.QUOT,KC.END, KC.PGDN,KC.DEL, KC.TRNS,
-        KC.EXLM,KC.HASH,KC.RBRC,KC.HOME,KC.PGUP,KC.BKSP,KC.TRNS,
+        KC.RO,  KC.LPRN,KC.EQL, KC.NO,  KC.DOWN,KC_RCT0,KC.TRNS,
+        KC.GRV, KC.AMPR,KC.QUOT,KC.HOME,KC.UP,  KC.DEL, KC.TRNS,
+        KC.EXLM,KC.HASH,KC.RBRC,KC.PGUP,KC.NO,  KC.BKSP,KC.TRNS,
     ],
 
     # Layer 5: RfB Num & kigo

@@ -1,3 +1,4 @@
+# 七式 Wheel and Analog Stick 2026/12/31
 import analogio
 import digitalio
 import time
@@ -33,7 +34,6 @@ class Wheel():
             self.prea = arm
         return dirc
 
-
 # アナログスティック
 # -----------------------------------------------------
 class AnalogStick:
@@ -55,7 +55,7 @@ class AnalogStick:
 
     def init_diag(self):
         self.error = False
-        moved, x, y = self.get_move_value()
+        moved, x, y, _ = self.get_move_value()
         return moved
 
     def get_value(self):
@@ -66,7 +66,7 @@ class AnalogStick:
     # アナログステック調整ルーチン
     def analog_adjust(self):
         def cal_maxmin(xy):
-            return int((self.amax[xy] - self.amid[xy] - self.deadzone[xy])/12), int((self.amid[xy] - self.amin[xy] - self.deadzone[xy])/12)
+            return int((self.amax[xy] - self.amid[xy] - self.deadzone[xy])/8), int((self.amid[xy] - self.amin[xy] - self.deadzone[xy])/8)
         x_sense = cal_maxmin(0)
         y_sense = cal_maxmin(1)
         self.asense = [int((x_sense[0]+x_sense[1])/2), int((y_sense[0]+y_sense[1])/2)]
@@ -132,6 +132,7 @@ class AnalogStick:
         absx = abs( xval )
         absy = abs( yval )
         moved = False
+        nomove = True
 
         if absx > self.deadzone[0]:
             #print(f'absx:{absx} > {self.deadzone[0]}')
@@ -145,6 +146,7 @@ class AnalogStick:
                     self.move_cycle -= 1
                 moved  = True
                 self.analog_minmax( xval, yval )
+            nomove = False
         else:
             self.move_cycle = 32
-        return moved, xx, yy
+        return moved, xx, yy, nomove

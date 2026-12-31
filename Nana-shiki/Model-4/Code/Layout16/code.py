@@ -1,5 +1,5 @@
 # ===================================================================
-# 七式四型 (KMK_Firmware) 2026/12/30 [Layout16] quietgrobeatelier
+# 七式四型 (KMK_Firmware) 2026/12/31 [Layout16] quietgrobeatelier
 # ===================================================================
 import supervisor
 supervisor.runtime.autoreload = False
@@ -141,6 +141,7 @@ class NanaKeyboard(KMKKeyboard):
         if self.key_time is False:
             self.key_time = True
             self.spend_time = 0
+            self.rgb.remove_interval()
             return
 
         # 処理間引き 1023： 約1秒+ 
@@ -149,11 +150,11 @@ class NanaKeyboard(KMKKeyboard):
 
         # 経過時間を算出
         self.spend_time += 1
-        if self.spend_time > 160:
+        if self.spend_time > 512:
             self.rgb.set_interval(self.engage)
     
         # GC 実施要か判断
-        if self.spend_time == 1:
+        if self.spend_time == 2:
             self.rgb.blue.value = True
             # 時間経過した時の処理
             mem_before = gc.mem_free()
@@ -168,10 +169,6 @@ class NanaKeyboard(KMKKeyboard):
             self.rgb.blue.value = True
             self.release_stack()
             self.rgb.blue.value = False
-
-        # かなEnable表示
-        if not self.kanaon:
-            self.rgb.blue.value = True if self.cycle_count & 0x200 else False
 
     def release_stack(self):
         print('- reset TapHold -')
@@ -264,7 +261,6 @@ Nana.engage.append(Nana.lock_status)
 ## RGB LEDの設定
 Nana.rgb = RGB(Nana)
 Nana.rgb._bootup()
-Nana.pre_process.append(Nana.rgb)
 
 # マウスモジュールを有効化
 mouse = Mouse(usb_hid.devices)
@@ -306,7 +302,7 @@ def _ime_enadis_on(*args, **kwargs):
     Nana.toggle_kana_enable()
 def _toggle_stick_on(*args, **kwargs):
     Nana.stick_md = not Nana.stick_md
-    Nana.color_led()
+    Nana.rgb.color_led(Nana.comi.layer_num)
 def _henkan_on(*args, **kwargs):
     if Nana.os == 0:
         oyayubi.keyQueue.append(KC.HENK)
@@ -383,7 +379,7 @@ KC_RCT0 = KC.LM(0, KC.RCTL)
 KC_FWIN = KC.LM(0, KC.LWIN)
 KC_FNA = KC.MO(4)
 KC_FNB = KC.HT(KC.SPC, KC.MO(5))
-KC_FNC = KC.HT(KC.COLN, KC.MO(6))
+KC_FNC = KC.MO(6)
 KC_SFT3 = KC.HT(KC.SPC, KC.MO(3))
 
 KC_ICTL = KC.HT(fn.indt, KC_LCT0)
@@ -394,10 +390,9 @@ Nana.kana_on = [KC.LANG1, KC.HENK]
 Nana.kana_off = [KC.LANG2, KC.MHEN]
 
 oyayubi.agent_info = { 
-    ((0,1,2,3,5), ((54, KC.SCLN),(12, KC.RPRN))),
-    ((0,1), ((32, KC.SCLN),)),
+    ((0,1,3), ((12, KC.SCLN),)),
     ((2,3,5), ((10, KC.PLUS),(17, KC.EQL),(32, KC.COMM))),
-    ((4,5), ((44, KC.DQUO),(42, KC.TILD),(8, KC.PERC),(43, KC.ASTR),(9, KC.MINS),(36, KC.RPRN))),
+    ((4,5), ((44, KC.DQUO),(42, KC.TILD),(8, KC.PERC),(43, KC.ASTR),(9, KC.RPRN),(36, KC.MINS))),
     ((4,),((47, KC_CTLX),(54, KC_CTLX),(53, KC.INS)))
 }
 oyayubi.sft_key = ((30,24),(KC.LSFT,KC.RSFT),KC.LM(0, KC.RSFT))
@@ -425,10 +420,10 @@ def process_controls():
         else:
         # 通常は縦スクロール
             mouse.move(wheel=diff)
-        Nana.key_time = -1
+        Nana.key_time = False
     else:
     # --- B. アナログスティックの計算 ---
-        moved, move_x, move_y = ast.get_move_value()
+        moved, move_x, move_y, Nana.key_time = ast.get_move_value()
 
         if moved is True:
             if Nana.stick_md:
@@ -449,12 +444,9 @@ def process_controls():
                 if abs(move_x) > 2:
                     key_to_tap = KC.RIGHT if move_x > 0 else KC.LEFT
                     Nana.tap_key(key_to_tap)
-                    #time.sleep(0.06)
                 if abs(move_y) > 2:
                     key_to_tap = KC.DOWN if move_y > 0 else KC.UP
                     Nana.tap_key(key_to_tap)
-                    #time.sleep(0.06)
-                Nana.key_time = -1
 
 Nana.before_matrix_scan = process_controls
 
@@ -466,13 +458,13 @@ Nana.keymap = [
     # Layer 0: Base Layer
     [
         KC.ESC, KC.W,   KC.R,  KC.Y,  KC.I,   KC.P,   KC.NO,
-        KC.TAB, KC.S,   KC.F,  KC.H,  KC.K,   KC.LPRN,KC.NO,
+        KC.TAB, KC.S,   KC.F,  KC.H,  KC.K,   KC.COLN,KC.NO,
         KC_LBAL,KC.X,   KC.V,  KC.N,  KC.COMM,KC.SLSH,KC.MB_MMB,
         KC.NO,  KC.LWIN,KC_FNB,fn.roy,KC.BWBK,KC.NO,  KC.SPC,
         KC.NO,  KC.BWFD,fn.loy,KC_FNA,KC_FNC, KC.NO,  KC_SFT3,
         KC.Z,   KC.C,   KC.B,  KC.M,  KC.DOT, KC.RALT,KC.MB_LMB,
         KC.A,   KC.D,   KC.G,  KC.J,  KC.L,   KC.ENT, KC.MB_RMB,
-        KC.Q,   KC.E,   KC.T,  KC.U,  KC.O,   KC.COLN,fn.stck,
+        KC.Q,   KC.E,   KC.T,  KC.U,  KC.O,   KC.NO,  fn.stck,
     ],
 
     # Layer 1: 日本語 Base Layer
@@ -484,13 +476,13 @@ Nana.keymap = [
         KC.NO,  KC.BWFD,fn.loy,KC_FNA,KC_FNC, KC.NO,  KC_SFT3,
         jp.a2,  jp.a4,  jp.a6, jp.a8, jp.aa,  KC.NO,  KC.TRNS,
         jp.b2,  jp.b4,  jp.b6, jp.b8, jp.ba,  KC.ENT, KC.TRNS,
-        jp.c2,  jp.c4,  jp.c6, jp.c8, jp.ca,  KC.COLN,KC.TRNS,
+        jp.c2,  jp.c4,  jp.c6, jp.c8, jp.ca,  KC.NO,  KC.TRNS,
     ],
 
     # Layer 2: Num Lock
     [
         KC.ESC, KC.QUOT,KC.LBRC,KC.ASTR,KC.N8, KC.NO,  KC.NO,
-        KC.TAB, KC.CIRC,KC.LPRN,KC.MINS,KC.N5, KC.SCLN,KC.NO,
+        KC.TAB, KC.CIRC,KC.LPRN,KC.MINS,KC.N5, KC.COLN,KC.NO,
         KC.LALT,KC.AT,  KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
         KC.NO,  KC.NO,  KC_FNB, fn.roy, KC.NO, KC.NO,  KC.SPC,
         KC.NO,  KC.NO,  fn.loy, KC_FNA, KC.DOT,KC.NO,  KC.SPC,
@@ -502,7 +494,7 @@ Nana.keymap = [
     # Layer 3: Shift3 Layer
     [
         KC.ESC, KC.F2,  KC.F4,  KC.ASTR,KC.N8, KC.NO,  KC.NO,
-        KC_STAB,KC.F6,  KC.F8,  KC.MINS,KC.N5, KC.SCLN,KC.NO,
+        KC_STAB,KC.F6,  KC.F8,  KC.MINS,KC.N5, KC.COLN,KC.NO,
         KC.LCTL,KC.F12, fn.ctav,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
         KC.NO,  fn.ost, KC_SSPC,fn.roy, KC.NO, KC.NO,  KC_SSPC,
         KC.NO,  KC.NO,  fn.loy, KC.NO,  KC.DOT,KC.NO,  KC.TRNS,
@@ -514,11 +506,11 @@ Nana.keymap = [
     # Layer 4: FnA kigo & Move
     [
         KC.ESC, KC.AT,  KC.LBRC,fn.sel1,KC.PGDN,fn.delf,KC.NO,
-        KC_ICTL,KC.CIRC,KC.PLUS,fn.dup, KC.END, fn.delb,KC.NO,
+        KC_ICTL,KC.CIRC,KC.LPRN,fn.dup, KC.END, fn.delb,KC.NO,
         KC.LALT,KC.JYEN,KC.UNDS,KC.NO,  KC.LEFT,KC.RGHT,KC.TRNS,
         KC.NO,  KC.NO,  KC_FSFT,fn.roy, KC.NO,  KC.NO,  KC_FSFT,
         KC.NO,  KC.NO,  fn.loy, KC.TRNS,KC.TG(2),KC.NO, KC.SPC,
-        KC.RO,  KC.LPRN,KC.EQL, KC.NO,  KC.DOWN,KC_RCT0,KC.TRNS,
+        KC.RO,  KC.PLUS,KC.EQL, KC.NO,  KC.DOWN,KC_RCT0,KC.TRNS,
         KC.GRV, KC.AMPR,KC.QUOT,KC.HOME,KC.UP,  KC.DEL, KC.TRNS,
         KC.EXLM,KC.HASH,KC.RBRC,KC.PGUP,KC.NO,  KC.BKSP,KC.TRNS,
     ],
@@ -526,11 +518,11 @@ Nana.keymap = [
     # Layer 5: RfB Num & kigo
     [
         KC_CTLZ,KC.AT,  KC.LBRC,KC.ASTR,KC.N8, KC.NO,  KC.NO,
-        KC_ICTL,KC.CIRC,KC.PLUS,KC.MINS,KC.N5, KC.LPRN,KC.NO,
+        KC_ICTL,KC.CIRC,KC.LPRN,KC.MINS,KC.N5, KC.COLN,KC.NO,
         KC_FSFT,KC.JYEN,KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
         KC.NO,  KC_CAPS,KC.TRNS,fn.roy, KC.NO, KC.NO,  KC.SPC,
         KC.NO,  KC.NO,  fn.loy, KC_FSFT,KC.DOT,KC.NO,  KC_FSFT,
-        KC.RO,  KC.LPRN,KC.EQL, KC.N1,  KC.N3, KC.RALT,KC.TRNS,
+        KC.RO,  KC.PLUS,KC.EQL, KC.N1,  KC.N3, KC.RALT,KC.TRNS,
         KC.GRV, KC.AMPR,KC.QUOT,KC.N4,  KC.N6, KC_SENT,KC.TRNS,
         KC.EXLM,KC.HASH,KC.RBRC,KC.N7,  KC.N9, KC.NO,  KC.TRNS,
     ],

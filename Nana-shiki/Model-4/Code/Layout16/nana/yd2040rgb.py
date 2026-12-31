@@ -1,3 +1,5 @@
+# YD-RP2040 ボード搭載 LED 制御 2026/12/31
+
 from adafruit_pixelbuf import PixelBuf
 import board
 import digitalio
@@ -61,16 +63,16 @@ class RGB():
     def color_led(self, cur_layer):
         # Layer及びOS情報をもとにLEDを設定
         if cur_layer == 0:
+            winled = 0
             if self.keyb.os:
                 self.next_value = [0,8,0]
             else:
                 self.next_value = [16,0,0]
-                winled = 0
                 if self.keyb.lock_status.get_caps_lock():
                     winled = 1
                 if self.keyb.lock_status.get_scroll_lock():
                     winled += 2
-                self.set_blue_mode(winled)
+            self.set_blue_mode(winled)
         elif cur_layer in (4,5):
             if self.keyb.kanaon:
                 self.next_value = [0,24,32]
@@ -87,44 +89,48 @@ class RGB():
         if not self.keyb.stick_md:
             self.next_value[2] += 48
         self.set_rgb()
+    
+    def set_blue_timer(self, timervalue = 0):
+        if self.blue_timer is not None:
+            self.keyb.cancel_timeout(self.blue_timer)
+            self.blue_timer = None
+        if timervalue > 0:
+            self.blue_timer = self.keyb.set_timeout(timervalue, lambda: self.blue_sequence())
 
     def set_blue_mode(self, mode):
         self.blue_mode = mode
-        self.blue_step = 1
-        if self.blue_timer is not None:
-            self.keyb.cancel_timeout(self.blue_timer)
-        if mode == 0:
+        self.set_blue_timer()   # Timer off
+        if mode == 0 and self.keyb.kanaon:
             self.blue.value = False
         else:
-            self.blue.value = True
-            self.keyb.set_timeout(300, lambda: self.blue_sequence())
+            self.blue_sequence()
 
     def blue_sequence(self):
+        self.blue_timer = None
+        timer = 240
         self.blue_step += 1
-        if self.blue_step > 12:
-            self.blue_step = 1
+        end_step = self.blue_mode * 2 + 2 
+        if self.blue_step < 3 and not self.keyb.kanaon:
+            timer = 960
+        elif self.blue_step < 3:
+            self.blue_step = 3
         self.blue.value = True if self.blue_step & 1 else False
-        inter = 2 * self.blue_mode
-        timer = 300 if self.blue_step % inter else 800
-        self.keyb.set_timeout(timer, lambda: self.blue_sequence())
+        if self.blue_step >= end_step:
+            timer =  960
+            self.blue_step = 0
+        self.set_blue_timer(timer)
 
     def set_interval(self, task_queue):
         if self not in task_queue:
             self.interval_mode = task_queue
             task_queue.append(self)
-        #if debug.enabled:
-        #    debug('start:', self.interval_mode)
-
-    def process_key(self, keyb, key, is_pressed, int_coord):
-        if int_coord is not None and self.interval_mode is not None:
+    
+    def remove_interval(self):
+        if self.interval_mode is not None:
             self.interval_mode.remove(self)
-        #    if debug.enabled:
-        #        debug('stop:', self.interval_mode)
-
             self.interval_mode = None
-        return key
 
     def after_hid_send(self, keyb):
         self.off()
-        time.sleep(0.6)
-        self.set_rgb() 
+        time.sleep(0.4)
+        self.set_rgb()

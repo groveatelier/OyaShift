@@ -204,9 +204,6 @@ class OyaAgent():
         if nana.cycle_count & 3 != 0:
             return
 
-        # かな出力
-        #if self.comi.keyin7[1] is not None and self.comi.spend_time > .08: # 80ms以上
-        #    self.push_kana9()
         # Key Queue吐き出し
         if len(self.keyQueue) > 0:
             nana.tap_key(self.keyQueue[0])

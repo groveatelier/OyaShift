@@ -377,8 +377,8 @@ KC_FSFT = KC.LM(0, KC.RSFT)
 KC_LCT0 = KC.LM(0, KC.LCTL)
 KC_RCT0 = KC.LM(0, KC.RCTL)
 KC_FWIN = KC.LM(0, KC.LWIN)
-KC_FNA = KC.MO(4)
-KC_FNB = KC.HT(KC.SPC, KC.MO(5))
+KC_FNA = KC.HT(KC.SPC, KC.MO(4))
+KC_FNB = KC.MO(5)
 KC_FNC = KC.MO(6)
 KC_SFT3 = KC.HT(KC.SPC, KC.MO(3))
 
@@ -389,11 +389,16 @@ KC_LBNO = KC.HT(KC.MB_LMB, KC.NO )
 Nana.kana_on = [KC.LANG1, KC.HENK]
 Nana.kana_off = [KC.LANG2, KC.MHEN]
 
-oyayubi.agent_info = { 
-    ((0,1,3), ((12, KC.SCLN),(54, KC.BKSP))),
-    ((2,3,5), ((10, KC.PLUS),(17, KC.EQL),(32, KC.COMM))),
-    ((4,5), ((51, KC.RPRN),(2, KC.RBRC),(9, KC.RCBR),(44, KC.DQUO),(42, KC.TILD),(8, KC.PERC),(43, KC.ASTR),(36, KC.MINS))),
-    ((4,),((47, KC_CTLX),(54, KC_CTLX),(53, KC.INS)))
+'''
+    agent info: ((Layer numbers),((key code, key, shifted)))
+'''
+oyayubi.agent_info = {
+    ((0,1,3),((12,KC.SCLN,False),(54,KC.BKSP,False))),
+    # 10 SCLN '+', 17 MINS '='
+    ((2,3,5),((10,KC.SCLN,True),(17,KC.MINS,True),(32,KC.COMM,False))),
+    # 51 N9 ')', 2 RBRC ']', 44 N2 '}', 42 CIRC '~', 8 N5 '%', 43 .COLN '*'
+    ((4,5),((51,KC.N9,True),(2,KC.RBRC,False),(9,KC.RBRC,True),(44,KC.N2,True),(42,KC.CIRC,True),(8,KC.N5,True),(43,KC.COLN,True),(36,KC.MINS,False))),
+    ((4,),((47,KC_CTLX,False),(54,KC_CTLX,False),(53,KC.INS,False)))
 }
 oyayubi.sft_key = ((30,24),(KC.LSFT,KC.RSFT),KC.LM(0, KC.RSFT))
 oyayubi.fn_key = ((23,31),(KC.LM(0, KC.LCTL),KC.LM(0, KC.RCTL)))
@@ -460,8 +465,8 @@ Nana.keymap = [
         KC.ESC, KC.W,   KC.R,  KC.Y,  KC.I,   KC.P,   KC.NO,
         KC.TAB, KC.S,   KC.F,  KC.H,  KC.K,   KC.COLN,KC.NO,
         KC_LBAL,KC.X,   KC.V,  KC.N,  KC.COMM,KC.SLSH,KC.MB_MMB,
-        KC.NO,  KC.LWIN,KC_FNB,fn.roy,KC.BWBK,KC.NO,  KC.SPC,
-        KC.NO,  KC.BWFD,fn.loy,KC_FNA,KC_FNC, KC.NO,  KC_SFT3,
+        KC.NO,  KC.LWIN,KC_FNB,KC.RSFT,KC.BWBK,KC.NO, KC.SPC,
+        KC.NO,  KC.BWFD,KC.LSFT,KC_FNA,KC_FNC, KC.NO, KC_SFT3,
         KC.Z,   KC.C,   KC.B,  KC.M,  KC.DOT, KC.RALT,KC.MB_LMB,
         KC.A,   KC.D,   KC.G,  KC.J,  KC.L,   KC.ENT, KC.MB_RMB,
         KC.Q,   KC.E,   KC.T,  KC.U,  KC.O,   KC.NO,  fn.stck,
@@ -472,8 +477,8 @@ Nana.keymap = [
         KC.ESC, jp.c3,  jp.c5, jp.c7, jp.c9,  jp.cb,  KC.NO,
         KC.TAB, jp.b3,  jp.b5, jp.b7, jp.b9,  jp.bb,  KC.NO,
         KC_LBNO,jp.a3,  jp.a5, jp.a7, jp.a9,  jp.ab,  KC.TRNS,
-        KC.NO,  KC_FWIN,KC_FNB,fn.roy,KC.BWBK,KC.NO,  KC_SSPC,
-        KC.NO,  KC.BWFD,fn.loy,KC_FNA,KC_FNC, KC.NO,  KC_SFT3,
+        KC.NO,  KC_FWIN,KC_FNB,KC.NO, KC.BWBK,KC.NO,  KC_SSPC,
+        KC.NO,  KC.BWFD,KC.NO, KC_FNA,KC_FNC, KC.NO,  KC_SFT3,
         jp.a2,  jp.a4,  jp.a6, jp.a8, jp.aa,  KC.NO,  KC.TRNS,
         jp.b2,  jp.b4,  jp.b6, jp.b8, jp.ba,  KC.ENT, KC.TRNS,
         jp.c2,  jp.c4,  jp.c6, jp.c8, jp.ca,  KC.NO,  KC.TRNS,
@@ -484,8 +489,8 @@ Nana.keymap = [
         KC.ESC, KC.QUOT,KC.LBRC,KC.ASTR,KC.N8, KC.NO,  KC.NO,
         KC.TAB, KC.CIRC,KC.LPRN,KC.MINS,KC.N5, KC.COLN,KC.NO,
         KC.LALT,KC.AT,  KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
-        KC.NO,  KC.NO,  KC_FNB, fn.roy, KC.NO, KC.NO,  KC.SPC,
-        KC.NO,  KC.NO,  fn.loy, KC_FNA, KC.DOT,KC.NO,  KC.SPC,
+        KC.NO,  KC.NO,  KC_FNB, KC.TRNS,KC.NO, KC.NO,  KC.SPC,
+        KC.NO,  KC.NO,  KC.TRNS,KC_FNA, KC.DOT,KC.NO,  KC.SPC,
         KC.RO,  KC.EXLM,KC.EQL, KC.N1,  KC.N3, KC.NO,  KC.TRNS,
         KC.GRV, KC.AMPR,KC.RPRN,KC.N4,  KC.N6, KC.ENT, KC.TRNS,
         KC.EXLM,KC.HASH,KC.RBRC,KC.N7,  KC.N9, KC.NO,  KC.TRNS,
@@ -496,8 +501,8 @@ Nana.keymap = [
         KC.ESC, KC.F2,  KC.F4,  KC.ASTR,KC.N8, KC.NO,  KC.NO,
         KC_STAB,KC.F6,  KC.F8,  KC.MINS,KC.N5, KC.COLN,KC.NO,
         KC.LCTL,KC.F12, fn.ctav,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
-        KC.NO,  fn.ost, KC_SSPC,fn.roy, KC.NO, KC.NO,  KC_SSPC,
-        KC.NO,  KC.NO,  fn.loy, KC.NO,  KC.DOT,KC.NO,  KC.TRNS,
+        KC.NO,  fn.ost, KC_SSPC,KC.RSFT,KC.NO, KC.NO,  KC_SSPC,
+        KC.NO,  KC.NO,  KC.LSFT,KC.NO,  KC.DOT,KC.NO,  KC.TRNS,
         KC.F11, KC.NO,  KC.NO,  KC.N1,  KC.N3, KC.RALT,KC.TRNS,
         KC.F5,  KC.F7,  KC.F9,  KC.N4,  KC.N6, KC_SENT,KC.TRNS,
         KC.F1,  KC.F3,  KC.F10, KC.N7,  KC.N9, KC.NO,  KC.TRNS,
@@ -508,8 +513,8 @@ Nana.keymap = [
         KC.ESC, KC.AT,  KC.LBRC,fn.sel1,KC.PGDN,fn.delf,KC.NO,
         KC_ICTL,KC.CIRC,KC.LCBR,fn.dup, KC.END, fn.delb,KC.NO,
         KC.LALT,KC.JYEN,KC.UNDS,KC.NO,  KC.LEFT,KC.RGHT,KC.TRNS,
-        KC.NO,  KC.NO,  KC_FSFT,fn.roy, KC.NO,  KC.NO,  KC_FSFT,
-        KC.NO,  KC.NO,  fn.loy, KC.TRNS,KC.TG(2),KC.NO, KC.SPC,
+        KC.NO,  KC.NO,  KC_FSFT,KC.RSFT,KC.NO,  KC.NO,  KC_FSFT,
+        KC.NO,  KC.NO,  KC.LSFT, KC.TRNS,KC.TG(2),KC.NO, KC.SPC,
         KC.RO,  KC.PLUS,KC.EQL, KC.NO,  KC.DOWN,KC_RCT0,KC.TRNS,
         KC.GRV, KC.AMPR,KC.QUOT,KC.HOME,KC.UP,  KC.DEL, KC.TRNS,
         KC.EXLM,KC.HASH,KC.LPRN,KC.PGUP,KC.NO,  KC.BKSP,KC.TRNS,
@@ -520,8 +525,8 @@ Nana.keymap = [
         KC_CTLZ,KC.AT,  KC.LBRC,KC.ASTR,KC.N8, KC.NO,  KC.NO,
         KC_ICTL,KC.CIRC,KC.LCBR,KC.MINS,KC.N5, KC.COLN,KC.NO,
         KC_FSFT,KC.JYEN,KC.UNDS,KC.N0,  KC.N2, KC.SLSH,KC.TRNS,
-        KC.NO,  KC_CAPS,KC.TRNS,fn.roy, KC.NO, KC.NO,  KC.SPC,
-        KC.NO,  KC.NO,  fn.loy, KC_FSFT,KC.DOT,KC.NO,  KC_FSFT,
+        KC.NO,  KC_CAPS,KC.TRNS,KC.RSFT,KC.NO, KC.NO,  KC.SPC,
+        KC.NO,  KC.NO,  KC.LSFT,KC_FSFT,KC.DOT,KC.NO,  KC_FSFT,
         KC.RO,  KC.PLUS,KC.EQL, KC.N1,  KC.N3, KC.RALT,KC.TRNS,
         KC.GRV, KC.AMPR,KC.QUOT,KC.N4,  KC.N6, KC_SENT,KC.TRNS,
         KC.EXLM,KC.HASH,KC.LPRN,KC.N7,  KC.N9, KC.NO,  KC.TRNS,

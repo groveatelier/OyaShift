@@ -1,4 +1,4 @@
-# YD-RP2040 ボード搭載 LED 制御 2026/12/31
+# YD-RP2040 ボード搭載 LED 制御 2027/1/1
 
 from adafruit_pixelbuf import PixelBuf
 import board
@@ -132,5 +132,5 @@ class RGB():
 
     def after_hid_send(self, keyb):
         self.off()
-        time.sleep(0.4)
+        time.sleep(0.2)
         self.set_rgb()
